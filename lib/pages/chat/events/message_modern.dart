@@ -1,4 +1,5 @@
 import 'package:extera_next/pages/chat/events/thread_preview.dart';
+import 'package:extera_next/utils/url_launcher.dart';
 import 'package:flutter/services.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -252,6 +253,8 @@ class _MessageModernState extends State<MessageModern> {
 
     final displayEvent = event.getDisplayEvent(timeline);
 
+    final forwarded = displayEvent.forwarded;
+
     final showReactionsRow = event.hasAggregatedEvents(
       timeline,
       RelationshipTypes.reaction,
@@ -297,6 +300,51 @@ class _MessageModernState extends State<MessageModern> {
 
     // final statusColor = theme.colorScheme.onSurfaceVariant;
     // final messageStatusRow = buildStatusRow(color: statusColor);
+
+    Widget? forwardedHeader;
+    if (forwarded != null) {
+      final forwardedSenderId = forwarded.sender;
+      final forwardedSenderName = forwardedSenderId == null
+          ? null
+          : event.room
+                    .getState('m.room.member', forwardedSenderId)
+                    ?.content
+                    .tryGet<String>('displayname') ??
+                forwardedSenderId;
+      final forwardedLink = forwarded.permalink;
+      forwardedHeader = Padding(
+        padding: const .only(bottom: 2, left: 0, right: 0),
+        child: GestureDetector(
+          onTap: forwardedLink == null
+              ? null
+              : () => UrlLauncher(context, forwardedLink).launchUrl(),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.reply_outlined,
+                size: 14,
+                color: theme.colorScheme.secondary,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  forwardedSenderName == null
+                      ? L10n.of(context).forwardedMessage
+                      : L10n.of(context).forwardedFrom(forwardedSenderName),
+                  style: TextStyle(
+                    fontSize: 12 * AppSettings.fontSizeFactor.value,
+                    color: theme.colorScheme.secondary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     final row = FutureBuilder<User?>(
       future: _senderUserFuture,
@@ -457,8 +505,11 @@ class _MessageModernState extends State<MessageModern> {
                                             );
                                           },
                                     ),
+                                  ?forwardedHeader,
                                   MessageContent(
-                                    displayEvent.forwardedContentEvent,
+                                    forwarded == null
+                                        ? displayEvent
+                                        : displayEvent.forwardedContentEvent,
                                     textColor: theme.colorScheme.onSurface,
                                     linkColor: theme.colorScheme.primary,
                                     onInfoTab: widget.onInfoTab,

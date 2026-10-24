@@ -947,7 +947,7 @@ class _MessageBubbleState extends State<MessageBubble> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Icons.forward_outlined,
+                Icons.reply_outlined,
                 size: 14,
                 color: theme.colorScheme.secondary,
               ),
