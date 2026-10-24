@@ -1,6 +1,3 @@
-import 'package:extera_next/pages/chat/events/thread_preview.dart';
-import 'package:extera_next/pages/chat/swipe_to_reply.dart';
-import 'package:extera_next/utils/url_launcher.dart';
 import 'package:flutter/services.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -10,13 +7,15 @@ import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/config/themes.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/pages/chat/chat.dart';
-// import 'package:extera_next/pages/chat/events/file_sending_indicator.dart';
 import 'package:extera_next/pages/chat/events/room_creation_state_event.dart';
+import 'package:extera_next/pages/chat/events/thread_preview.dart';
+import 'package:extera_next/pages/chat/swipe_to_reply.dart';
 import 'package:extera_next/utils/date_time_extension.dart';
 import 'package:extera_next/utils/platform_infos.dart';
 import 'package:extera_next/utils/poll_events.dart';
 import 'package:extera_next/utils/privacy_options.dart';
 import 'package:extera_next/utils/string_color.dart';
+import 'package:extera_next/utils/url_launcher.dart';
 import 'package:extera_next/widgets/avatar.dart';
 import 'package:extera_next/widgets/matrix.dart';
 import 'package:extera_next/widgets/member_actions_popup_menu_button.dart';
@@ -26,6 +25,8 @@ import 'message_content.dart';
 import 'message_reactions.dart';
 import 'reply_content.dart';
 import 'state_message.dart';
+
+// import 'package:extera_next/pages/chat/events/file_sending_indicator.dart';
 
 class MessageModern extends StatefulWidget {
   final Event event;

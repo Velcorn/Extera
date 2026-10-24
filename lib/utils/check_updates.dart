@@ -32,15 +32,14 @@ class ForgejoRelease {
     required this.prerelease,
   });
 
-  factory ForgejoRelease.fromJson(Map<String, dynamic> json) =>
-      ForgejoRelease(
-        tagName: json['tag_name'] as String,
-        name: json['name'] as String? ?? '',
-        body: json['body'] as String? ?? '',
-        htmlUrl: json['html_url'] as String,
-        draft: json['draft'] as bool? ?? false,
-        prerelease: json['prerelease'] as bool? ?? false,
-      );
+  factory ForgejoRelease.fromJson(Map<String, dynamic> json) => ForgejoRelease(
+    tagName: json['tag_name'] as String,
+    name: json['name'] as String? ?? '',
+    body: json['body'] as String? ?? '',
+    htmlUrl: json['html_url'] as String,
+    draft: json['draft'] as bool? ?? false,
+    prerelease: json['prerelease'] as bool? ?? false,
+  );
 }
 
 Future<List<ForgejoRelease>> fetchReleases() async {
@@ -48,9 +47,7 @@ Future<List<ForgejoRelease>> fetchReleases() async {
   final response = await http.get(Uri.parse(AppConfig.updateCheckUrl));
 
   if (response.statusCode > 399) {
-    throw HttpException(
-      "Failed to fetch releases: ${response.statusCode}",
-    );
+    throw HttpException("Failed to fetch releases: ${response.statusCode}");
   }
 
   final releases = <ForgejoRelease>[];
