@@ -73,7 +73,7 @@ dependencies:
     path: ../matrix-dart-sdk
     # git:
     #  url: https://source.extera.xyz/Extera/matrix-dart-sdk.git
-    #  ref: main
+    #  ref: dev
   mime: ^2.0.0
   native_imaging: ^1.0.0
   opus_caf_converter_dart: ^1.0.1
