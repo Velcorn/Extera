@@ -3514,6 +3514,15 @@
             }
         }
     },
+    "updateReleasesBehind": "{count, plural, one{You are # release behind the latest version.} other{You are # releases behind the latest version.}}",
+    "@updateReleasesBehind": {
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "example": "1"
+            }
+        }
+    },
     "downloadUpdateButton": "Download",
     "changelogButton": "Changelog",
     "updateCheckTitle": "Check for updates",

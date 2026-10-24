@@ -3607,6 +3607,15 @@
             }
         }
     },
+    "updateReleasesBehind": "{count, plural, one{Вы отстаете на # версию от последней.} few{Вы отстаете на # версии от последней.} many{Вы отстаете на # версий от последней.} other{Вы отстаете на # версии от последней.}}",
+    "@updateReleasesBehind": {
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "example": "1"
+            }
+        }
+    },
     "downloadUpdateButton": "Скачать обновление",
     "changelogButton": "Что нового?",
     "updateCheckTitle": "Проверка обновлений",
