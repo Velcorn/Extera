@@ -1075,6 +1075,20 @@
         "type": "String",
         "placeholders": {}
     },
+    "forwardedFrom": "Переслано от {sender}",
+    "@forwardedFrom": {
+        "type": "String",
+        "placeholders": {
+            "sender": {
+                "type": "String"
+            }
+        }
+    },
+    "forwardedMessage": "Пересланное сообщение",
+    "@forwardedMessage": {
+        "type": "String",
+        "placeholders": {}
+    },
     "fromJoining": "С момента присоединения",
     "@fromJoining": {
         "type": "String",

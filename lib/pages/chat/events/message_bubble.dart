@@ -24,6 +24,8 @@ import 'package:extera_next/widgets/matrix.dart';
 import 'package:extera_next/widgets/member_actions_popup_menu_button.dart';
 import '../../../config/app_config.dart';
 import '../../../utils/matrix_sdk_extensions/event_extension.dart';
+import '../../../utils/matrix_sdk_extensions/event_forwarded.dart';
+import '../../../utils/url_launcher.dart';
 import 'gallery_content.dart';
 import 'message_content.dart';
 import 'message_reactions.dart';
@@ -325,6 +327,8 @@ class _MessageBubbleState extends State<MessageBubble> {
         : MainAxisAlignment.end;
 
     final displayEvent = event.getDisplayEvent(timeline);
+    final forwarded = displayEvent.forwarded;
+    final forwardContentEvent = displayEvent.forwardedContentEvent;
     const hardCorner = Radius.circular(4);
     const roundedCorner = Radius.circular(AppConfig.borderRadius);
     final borderRadius = BorderRadius.only(
@@ -800,7 +804,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                                                 bottom: useInlineStatus ? 8 : 0,
                                               ),
                                               child: MessageContent(
-                                                displayEvent,
+                                                forwardContentEvent,
                                                 textColor: textColor,
                                                 linkColor: linkColor,
                                                 onInfoTab: widget.onInfoTab,
@@ -918,11 +922,61 @@ class _MessageBubbleState extends State<MessageBubble> {
       },
     );
 
+    Widget? forwardedHeader;
+    if (forwarded != null) {
+      final forwardedSenderId = forwarded.sender;
+      final forwardedSenderName = forwardedSenderId == null
+          ? null
+          : event.room
+                    .getState('m.room.member', forwardedSenderId)
+                    ?.content
+                    .tryGet<String>('displayname') ??
+                forwardedSenderId;
+      final forwardedLink = forwarded.permalink;
+      forwardedHeader = Padding(
+        padding: EdgeInsets.only(
+          bottom: 2,
+          left: isLeftAligned ? 30 + 12.0 : 12.0,
+          right: isLeftAligned ? 12.0 : 0,
+        ),
+        child: GestureDetector(
+          onTap: forwardedLink == null
+              ? null
+              : () => UrlLauncher(context, forwardedLink).launchUrl(),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.forward_outlined,
+                size: 14,
+                color: theme.colorScheme.secondary,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  forwardedSenderName == null
+                      ? L10n.of(context).forwardedMessage
+                      : L10n.of(context).forwardedFrom(forwardedSenderName),
+                  style: TextStyle(
+                    fontSize: 12 * AppSettings.fontSizeFactor.value,
+                    color: theme.colorScheme.secondary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     Widget container;
     if (showReactionsRow ||
         displayTime ||
         widget.selected ||
-        widget.displayReadMarker) {
+        widget.displayReadMarker ||
+        forwardedHeader != null) {
       container = Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: isLeftAligned
@@ -955,6 +1009,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                 ),
               ),
             ),
+          ?forwardedHeader,
           row,
           if (showReactionsRow)
             Padding(

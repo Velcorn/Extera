@@ -20,6 +20,7 @@ import 'package:extera_next/widgets/avatar.dart';
 import 'package:extera_next/widgets/matrix.dart';
 import 'package:extera_next/widgets/member_actions_popup_menu_button.dart';
 import '../../../config/app_config.dart';
+import '../../../utils/matrix_sdk_extensions/event_forwarded.dart';
 import 'message_content.dart';
 import 'message_reactions.dart';
 import 'reply_content.dart';
@@ -457,7 +458,7 @@ class _MessageModernState extends State<MessageModern> {
                                           },
                                     ),
                                   MessageContent(
-                                    displayEvent,
+                                    displayEvent.forwardedContentEvent,
                                     textColor: theme.colorScheme.onSurface,
                                     linkColor: theme.colorScheme.primary,
                                     onInfoTab: widget.onInfoTab,

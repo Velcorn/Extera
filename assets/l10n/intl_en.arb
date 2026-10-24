@@ -1071,6 +1071,20 @@
         "type": "String",
         "placeholders": {}
     },
+    "forwardedFrom": "Forwarded from {sender}",
+    "@forwardedFrom": {
+        "type": "String",
+        "placeholders": {
+            "sender": {
+                "type": "String"
+            }
+        }
+    },
+    "forwardedMessage": "Forwarded message",
+    "@forwardedMessage": {
+        "type": "String",
+        "placeholders": {}
+    },
     "fromJoining": "From joining",
     "@fromJoining": {
         "type": "String",
