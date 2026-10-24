@@ -1,10 +1,10 @@
 import 'package:extera_next/pages/chat/events/thread_preview.dart';
+import 'package:extera_next/pages/chat/swipe_to_reply.dart';
 import 'package:extera_next/utils/url_launcher.dart';
 import 'package:flutter/services.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
-import 'package:swipe_to_action/swipe_to_action.dart';
 
 import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/config/themes.dart';
@@ -679,12 +679,10 @@ class _MessageModernState extends State<MessageModern> {
     return _AnimateIn(
       animateIn: widget.animateIn,
       halfOpacity: event.status == EventStatus.sending ? true : false,
-      child: Swipeable(
+      child: SwipeToReply(
         key: ValueKey(event.eventId),
-        direction: AppSettings.swipeRightToLeftToReply.value
-            ? SwipeDirection.endToStart
-            : SwipeDirection.startToEnd,
-        onSwipe: (_) => widget.onSwipe(event),
+        rightToLeft: AppSettings.swipeRightToLeftToReply.value,
+        onReply: () => widget.onSwipe(event),
         child: Center(
           child: Container(
             constraints: const BoxConstraints(
