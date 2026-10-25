@@ -4246,5 +4246,6 @@
         "placeholders": {
             "sender": {"type": "String"}
         }
-    }
+    },
+    "theme": "Theme"
 }

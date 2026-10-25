@@ -75,9 +75,18 @@ class SettingsStyleView extends StatelessWidget {
                 borderRadius: borderRadius,
                 child: Column(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: ExpressiveSegmentedButton<ThemeMode>(
+                    ListTile(
+                      title: Text(
+                        L10n.of(context).setColorTheme,
+                        style: TextStyle(
+                          color: theme.colorScheme.secondary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    ListTile(
+                      title: Text(L10n.of(context).theme),
+                      trailing: ExpressiveSegmentedButton<ThemeMode>(
                         selected: controller.currentTheme,
                         onSelectionChanged: (selected) =>
                             controller.switchTheme(selected),
@@ -109,25 +118,7 @@ class SettingsStyleView extends StatelessWidget {
                         setting: AppSettings.pureBlack,
                       ),
                     ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              Material(
-                color: theme.colorScheme.surfaceContainerHigh,
-                clipBehavior: Clip.hardEdge,
-                borderRadius: borderRadius,
-                child: Column(
-                  children: [
-                    ListTile(
-                      title: Text(
-                        L10n.of(context).setColorTheme,
-                        style: TextStyle(
-                          color: theme.colorScheme.secondary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
+                    const ListDivider(),
                     DynamicColorBuilder(
                       builder: (light, dark) {
                         final systemColor =
