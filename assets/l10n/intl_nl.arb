@@ -1,6 +1,6 @@
 {
 	"@@locale": "nl",
-	"@@last_modified": "2026-10-24T19:26:08.012Z",
+	"@@last_modified": "2026-10-25T20:17:13.711Z",
 	"@choicesSelected": {
 		"type": "String",
 		"placeholders": {
@@ -4236,6 +4236,33 @@
 			"count": {
 				"type": "int",
 				"example": "1"
+			}
+		}
+	},
+	"createNewTag": "Nieuwe tag maken",
+	"removeTag": "Tag verwijderen",
+	"addTag": "Tag toevoegen",
+	"tagName": "Tagnaam",
+	"@createNewTag": {
+		"type": "String",
+		"placeholders": {}
+	},
+	"@removeTag": {
+		"type": "String",
+		"placeholders": {}
+	},
+	"@addTag": {
+		"type": "String",
+		"placeholders": {}
+	},
+	"@tagName": {
+		"type": "String",
+		"placeholders": {}
+	},
+	"@incomingCallFrom": {
+		"placeholders": {
+			"sender": {
+				"type": "String"
 			}
 		}
 	}

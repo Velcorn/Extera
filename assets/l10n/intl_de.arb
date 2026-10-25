@@ -1,6 +1,6 @@
 {
 	"@@locale": "de",
-	"@@last_modified": "2026-10-24T19:26:20.393Z",
+	"@@last_modified": "2026-10-25T20:16:56.909Z",
 	"alwaysUse24HourFormat": "true",
 	"@alwaysUse24HourFormat": {
 		"description": "Set to true to always display time of day in 24 hour format."
@@ -4355,6 +4355,33 @@
 			"count": {
 				"type": "int",
 				"example": "1"
+			}
+		}
+	},
+	"createNewTag": "Neuen Tag erstellen",
+	"removeTag": "Tag entfernen",
+	"addTag": "Tag hinzufügen",
+	"tagName": "Tagname",
+	"@createNewTag": {
+		"type": "String",
+		"placeholders": {}
+	},
+	"@removeTag": {
+		"type": "String",
+		"placeholders": {}
+	},
+	"@addTag": {
+		"type": "String",
+		"placeholders": {}
+	},
+	"@tagName": {
+		"type": "String",
+		"placeholders": {}
+	},
+	"@incomingCallFrom": {
+		"placeholders": {
+			"sender": {
+				"type": "String"
 			}
 		}
 	}

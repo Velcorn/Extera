@@ -128,7 +128,7 @@
 	"chatBackup": "Copia de seguridad de claves",
 	"pinCode": "Código PIN",
 	"@@locale": "es",
-	"@@last_modified": "2026-10-24T19:25:57.921Z",
+	"@@last_modified": "2026-10-25T20:17:25.234Z",
 	"chatBackupDescription": "La copia de seguridad de las claves está protegida con una clave de recuperación. Guárdala en un lugar seguro.",
 	"chatDetails": "Configuración del chat",
 	"chatHasBeenAddedToThisSpace": "El chat ha sido añadido a este espacio",
@@ -4236,6 +4236,33 @@
 			"count": {
 				"type": "int",
 				"example": "1"
+			}
+		}
+	},
+	"createNewTag": "Crear nueva etiqueta",
+	"removeTag": "Eliminar etiqueta",
+	"addTag": "Añadir etiqueta",
+	"tagName": "Nombre de la etiqueta",
+	"@createNewTag": {
+		"type": "String",
+		"placeholders": {}
+	},
+	"@removeTag": {
+		"type": "String",
+		"placeholders": {}
+	},
+	"@addTag": {
+		"type": "String",
+		"placeholders": {}
+	},
+	"@tagName": {
+		"type": "String",
+		"placeholders": {}
+	},
+	"@incomingCallFrom": {
+		"placeholders": {
+			"sender": {
+				"type": "String"
 			}
 		}
 	}

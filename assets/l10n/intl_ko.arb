@@ -1,6 +1,6 @@
 {
 	"@@locale": "ko",
-	"@@last_modified": "2026-10-24T19:25:28.025Z",
+	"@@last_modified": "2026-10-25T20:18:23.241Z",
 	"about": "소개",
 	"@about": {
 		"type": "String",
@@ -4329,6 +4329,33 @@
 			"count": {
 				"type": "int",
 				"example": "1"
+			}
+		}
+	},
+	"createNewTag": "새 태그 만들기",
+	"removeTag": "태그 삭제",
+	"addTag": "태그 추가",
+	"tagName": "태그 이름",
+	"@createNewTag": {
+		"type": "String",
+		"placeholders": {}
+	},
+	"@removeTag": {
+		"type": "String",
+		"placeholders": {}
+	},
+	"@addTag": {
+		"type": "String",
+		"placeholders": {}
+	},
+	"@tagName": {
+		"type": "String",
+		"placeholders": {}
+	},
+	"@incomingCallFrom": {
+		"placeholders": {
+			"sender": {
+				"type": "String"
 			}
 		}
 	}
