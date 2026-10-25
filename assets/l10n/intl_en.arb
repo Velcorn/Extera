@@ -784,6 +784,11 @@
         "type": "String",
         "placeholders": {}
     },
+    "createNewTag": "Create new tag",
+    "@createNewTag": {
+        "type": "String",
+        "placeholders": {}
+    },
     "currentlyActive": "Currently active",
     "@currentlyActive": {
         "type": "String",
@@ -2913,6 +2918,11 @@
     "@roomUpgradeDescription": {},
     "removeDevicesDescription": "You will be logged out of this device and will no longer be able to receive messages.",
     "@removeDevicesDescription": {},
+    "removeTag": "Remove tag",
+    "@removeTag": {
+        "type": "String",
+        "placeholders": {}
+    },
     "banUserDescription": "Do you want to ban this user? They won't be able to rejoin. You also can provide a reason.",
     "@banUserDescription": {},
     "unbanUserDescription": "The user will be able to enter the chat again if they try.",
@@ -3324,6 +3334,11 @@
     "pleaseFillOut": "Please fill out",
     "invalidUrl": "Invalid url",
     "addLink": "Add link",
+    "addTag": "Add tag",
+    "@addTag": {
+        "type": "String",
+        "placeholders": {}
+    },
     "unableToJoinChat": "Unable to join chat. Maybe the other party has already closed the conversation.",
     "previous": "Previous",
     "otherPartyNotLoggedIn": "The other party is currently not logged in and therefore cannot receive messages!",
@@ -3405,6 +3420,11 @@
     "crossVerifiedDevicesIfEnabled": "Cross verified devices if enabled",
     "crossVerifiedDevices": "Cross verified devices",
     "verifiedDevicesOnly": "Verified devices only",
+    "tagName": "Tag name",
+    "@tagName": {
+        "type": "String",
+        "placeholders": {}
+    },
     "takeAPhoto": "Take a photo",
     "recordAVideo": "Record a video",
     "optionalMessage": "(Optional) message...",

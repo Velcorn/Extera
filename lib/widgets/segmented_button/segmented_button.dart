@@ -17,6 +17,7 @@ class ExpressiveSegmentedButton<T> extends StatelessWidget {
     required this.selected,
     required this.onSelectionChanged,
     this.showSelectedIcon = false,
+    this.expanded = false,
   });
 
   final List<ExpressiveButtonSegment<T>> segments;
@@ -24,26 +25,116 @@ class ExpressiveSegmentedButton<T> extends StatelessWidget {
   final ValueChanged<T> onSelectionChanged;
   final bool showSelectedIcon;
 
+  /// Stretch the segments to fill the available width, scrolling
+  /// horizontally instead when the segments do not fit.
+  final bool expanded;
+
   @override
   Widget build(BuildContext context) {
+    if (!expanded) {
+      return _buildSegmentsRow(stretched: false);
+    }
+    final textDirection = Directionality.of(context);
+    final labelStyle = Theme.of(context).textTheme.labelLarge;
+    final textScaler = MediaQuery.textScalerOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.maxWidth;
+        final intrinsicWidth = _measureSegmentsWidth(
+          textDirection,
+          labelStyle,
+          textScaler,
+        );
+        // An unbounded width would break the stretched Row, scroll instead.
+        final fits = maxWidth.isFinite && intrinsicWidth <= maxWidth;
+        if (fits) {
+          return _buildSegmentsRow(stretched: true);
+        }
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: _buildSegmentsRow(stretched: false),
+        );
+      },
+    );
+  }
+
+  Widget _buildSegmentsRow({required bool stretched}) {
     final segmentCount = segments.length;
     return Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: stretched ? MainAxisSize.max : MainAxisSize.min,
       children: [
         for (var i = 0; i < segmentCount; i++) ...[
           if (i > 0) const SizedBox(width: 2),
-          _ExpressiveSegment<T>(
-            label: segments[i].label,
-            icon: segments[i].icon,
-            selected: segments[i].value == selected,
-            isFirst: i == 0,
-            isLast: i == segmentCount - 1,
-            showSelectedIcon: showSelectedIcon,
-            onTap: () => onSelectionChanged(segments[i].value),
-          ),
+          if (stretched)
+            Expanded(child: _buildSegment(i))
+          else
+            _buildSegment(i),
         ],
       ],
     );
+  }
+
+  Widget _buildSegment(int i) => _ExpressiveSegment<T>(
+    label: segments[i].label,
+    icon: segments[i].icon,
+    selected: segments[i].value == selected,
+    isFirst: i == 0,
+    isLast: i == segments.length - 1,
+    showSelectedIcon: showSelectedIcon,
+    onTap: () => onSelectionChanged(segments[i].value),
+  );
+
+  double _measureSegmentsWidth(
+    TextDirection textDirection,
+    TextStyle? labelStyle,
+    TextScaler textScaler,
+  ) {
+    var totalWidth = 0.0;
+    for (var i = 0; i < segments.length; i++) {
+      if (i > 0) totalWidth += 2;
+      totalWidth += _measureSegmentWidth(
+        segments[i],
+        segments[i].value == selected,
+        textDirection,
+        labelStyle,
+        textScaler,
+      );
+    }
+    return totalWidth;
+  }
+
+  double _measureSegmentWidth(
+    ExpressiveButtonSegment<T> segment,
+    bool isSelected,
+    TextDirection textDirection,
+    TextStyle? labelStyle,
+    TextScaler textScaler,
+  ) {
+    final label = segment.label;
+    // Non-text labels cannot be measured, fall back to the scroll mode.
+    if (label != null && label is! Text) return double.infinity;
+
+    final text = label is Text ? label.data : null;
+    if (label != null && text == null) return double.infinity;
+
+    final labelWidth = text == null
+        ? 0.0
+        : (TextPainter(
+            text: TextSpan(text: text, style: labelStyle),
+            textDirection: textDirection,
+            textScaler: textScaler,
+            maxLines: 1,
+          )..layout()).width;
+
+    final hasLeading = (showSelectedIcon && isSelected) || segment.icon != null;
+    if (hasLeading) {
+      if (label != null) {
+        return 12 + 18 + 8 + labelWidth + 16;
+      }
+      return 16 + 18 + 16;
+    }
+    if (label != null) return 16 + labelWidth + 16;
+    return 32;
   }
 }
 
