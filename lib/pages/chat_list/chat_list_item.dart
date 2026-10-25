@@ -18,6 +18,14 @@ import '../../config/themes.dart';
 import '../../utils/date_time_extension.dart';
 import '../../widgets/avatar.dart';
 
+// Laying out a huge lastEvent body costs hundreds of ms per frame; cap the preview.
+String _truncateLastEventPreview(String text) {
+  const maxPreviewCharacters = 200;
+  final characters = text.characters;
+  if (characters.length <= maxPreviewCharacters) return text;
+  return '${characters.take(maxPreviewCharacters)}...';
+}
+
 enum ArchivedRoomAction { delete, rejoin }
 
 class ChatListItem extends StatefulWidget {
@@ -371,23 +379,25 @@ class _ChatListItemState extends State<ChatListItem> {
                                 ),
                               Flexible(
                                 child: Text(
-                                  widget.room.membership == Membership.invite
-                                      ? widget.room
-                                                .getState(
-                                                  EventTypes.RoomMember,
-                                                  widget.room.client.userID!,
-                                                )
-                                                ?.content
-                                                .tryGet<String>('reason') ??
-                                            (isDirectChat
-                                                ? L10n.of(
-                                                    context,
-                                                  ).newChatRequest
-                                                : L10n.of(
-                                                    context,
-                                                  ).inviteGroupChat)
-                                      : snapshot.data ??
-                                            L10n.of(context).noMessagesYet,
+                                  _truncateLastEventPreview(
+                                    widget.room.membership == Membership.invite
+                                        ? widget.room
+                                                  .getState(
+                                                    EventTypes.RoomMember,
+                                                    widget.room.client.userID!,
+                                                  )
+                                                  ?.content
+                                                  .tryGet<String>('reason') ??
+                                              (isDirectChat
+                                                  ? L10n.of(
+                                                      context,
+                                                    ).newChatRequest
+                                                  : L10n.of(
+                                                      context,
+                                                    ).inviteGroupChat)
+                                        : snapshot.data ??
+                                              L10n.of(context).noMessagesYet,
+                                  ),
                                   softWrap: false,
                                   maxLines: widget.room.notificationCount >= 1
                                       ? 2

@@ -583,14 +583,7 @@ class SettingsStyleView extends StatelessWidget {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: 16,
-                            left: 32,
-                            right: 32,
-                          ),
-                          child: ExpressiveSegmentedButton<MessageLayout>(
+                          trailing: ExpressiveSegmentedButton<MessageLayout>(
                             selected: controller.messageStyle,
                             onSelectionChanged: controller.setMessageStyle,
                             segments: [
