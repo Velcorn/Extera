@@ -51,7 +51,7 @@ dependencies:
     git:
       url: https://github.com/famedly/flutter_typeahead.git
       ref: main
-  flutter_vodozemac: ^0.7.1
+  flutter_vodozemac: ^0.9.0
   flutter_web_auth_2: ^5.0.1
   flutter_webrtc: ^1.6.2+hotfix.4
   livekit_client: ^2.11.0
@@ -101,7 +101,7 @@ dependencies:
   url_launcher: ^6.3.2
   video_compress: ^3.1.4
   video_player: ^2.11.1
-  vodozemac: ^0.7.0
+  vodozemac: ^0.9.0
   wakelock_plus: ^1.4.0
   webrtc_interface: ^1.4.0
   webview_flutter: ^4.10.0

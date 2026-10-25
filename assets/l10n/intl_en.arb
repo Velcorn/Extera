@@ -4220,5 +4220,11 @@
     "locationPublicRoomWarningTitle": "This is a public room",
     "locationPublicRoomWarningText": "Your location will remain in the room's message history and can be saved by other members. Do you really want to continue?",
     "locationLargeRoomWarningTitle": "This seems to be a large room",
-    "locationLargeRoomWarningText": "There are a lot of members in this room. Your location will remain in the room's message history and can be saved by other members. Do you really want to continue?"
+    "locationLargeRoomWarningText": "There are a lot of members in this room. Your location will remain in the room's message history and can be saved by other members. Do you really want to continue?",
+    "incomingCallFrom": "Incoming call from {sender}",
+    "@incomingCallFrom": {
+        "placeholders": {
+            "sender": {"type": "String"}
+        }
+    }
 }
