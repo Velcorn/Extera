@@ -598,25 +598,27 @@ class SettingsStyleView extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const ListDivider(),
-                        ListTile(
-                          title: Text(
-                            L10n.of(context).bubblesAppearance,
-                            style: TextStyle(
-                              color: theme.colorScheme.secondary,
-                              fontWeight: FontWeight.bold,
+                        if (controller.messageStyle == .bubbles) ...[
+                          const ListDivider(),
+                          ListTile(
+                            title: Text(
+                              L10n.of(context).bubblesAppearance,
+                              style: TextStyle(
+                                color: theme.colorScheme.secondary,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
-                        ),
-                        ListTile(
-                          title: Text(L10n.of(context).bubbleSide),
-                          subtitle: Text(switch (controller.bubbleSide) {
-                            'oneSide' => L10n.of(context).bubbleSingleSided,
-                            'adaptive' => L10n.of(context).bubbleAdaptiveSide,
-                            _ => L10n.of(context).bubbleBothSided,
-                          }),
-                          onTap: controller.showBubbleSideSheet,
-                        ),
+                          ListTile(
+                            title: Text(L10n.of(context).bubbleSide),
+                            subtitle: Text(switch (controller.bubbleSide) {
+                              'oneSide' => L10n.of(context).bubbleSingleSided,
+                              'adaptive' => L10n.of(context).bubbleAdaptiveSide,
+                              _ => L10n.of(context).bubbleBothSided,
+                            }),
+                            onTap: controller.showBubbleSideSheet,
+                          ),
+                        ],
                         // SettingsSwitchListTile.adaptive(
                         //   title: L10n.of(context).enableGradient,
                         //   setting: AppSettings.enableGradient,
