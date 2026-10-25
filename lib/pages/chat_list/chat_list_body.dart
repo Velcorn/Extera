@@ -98,40 +98,6 @@ class ChatListViewBody extends StatelessWidget {
                   ChatListLegacyHeader(controller: controller)
                 else
                   ChatListHeader(controller: controller),
-                if (!controller.isSearchMode && controller.roomTags.isNotEmpty)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      child: ExpressiveSegmentedButton<String>(
-                        expanded: true,
-                        segments: [
-                          ExpressiveButtonSegment(
-                            value: '',
-                            label: Text(L10n.of(context).all),
-                          ),
-                          ...controller.roomTags.keys.map(
-                            (tag) => ExpressiveButtonSegment(
-                              value: tag,
-                              label: Text(tag.replaceFirst('u.', '')),
-                            ),
-                          ),
-                        ],
-                        selected: controller.activeFilter == .tag
-                            ? controller.activeTag ?? ''
-                            : '',
-                        onSelectionChanged: (value) => value.isEmpty
-                            ? controller.setActiveFilter(
-                                AppSettings.separateChatTypes.value
-                                    ? .messages
-                                    : .allChats,
-                              )
-                            : controller.setActiveFilter(.tag, value),
-                      ),
-                    ),
-                  ),
                 SliverList(
                   delegate: SliverChildListDelegate([
                     if (controller.isSearchMode) ...[
@@ -201,6 +167,39 @@ class ChatListViewBody extends StatelessWidget {
                     if (!FluffyThemes.isColumnMode(context)) ...[
                       const MiniAudioPlayer(),
                     ],
+                    if (!controller.isSearchMode &&
+                        controller.roomTags.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        child: ExpressiveSegmentedButton<String>(
+                          expanded: true,
+                          segments: [
+                            ExpressiveButtonSegment(
+                              value: '',
+                              label: Text(L10n.of(context).all),
+                            ),
+                            ...controller.roomTags.keys.map(
+                              (tag) => ExpressiveButtonSegment(
+                                value: tag,
+                                label: Text(tag.replaceFirst('u.', '')),
+                              ),
+                            ),
+                          ],
+                          selected: controller.activeFilter == .tag
+                              ? controller.activeTag ?? ''
+                              : '',
+                          onSelectionChanged: (value) => value.isEmpty
+                              ? controller.setActiveFilter(
+                                  AppSettings.separateChatTypes.value
+                                      ? .messages
+                                      : .allChats,
+                                )
+                              : controller.setActiveFilter(.tag, value),
+                        ),
+                      ),
                     if (controller.isSearchMode)
                       Padding(
                         padding: const .all(8),
