@@ -7,6 +7,8 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
+import 'package:flutter/material.dart' as legacy;
+
 import 'package:extera_next/config/app_config.dart';
 import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
@@ -162,13 +164,19 @@ void checkForUpdates(BuildContext context) async {
               Flexible(
                 child: SingleChildScrollView(
                   padding: const .symmetric(horizontal: 8),
-                  child: MarkdownBody(
-                    data: latest.body,
-                    onTapLink: (text, href, title) {
-                      if (href != null) {
-                        UrlLauncher(context, href).launchUrl();
-                      }
-                    },
+                  // WORKAROUND --- https://github.com/foresightmobile/flutter_markdown_plus/issues/144
+                  child: MaterialUiCompatibilityBridge(
+                    child: MarkdownBody(
+                      data: latest.body,
+                      styleSheet: MarkdownStyleSheet.fromTheme(
+                        legacy.Theme.of(context),
+                      ),
+                      onTapLink: (text, href, title) {
+                        if (href != null) {
+                          UrlLauncher(context, href).launchUrl();
+                        }
+                      },
+                    ),
                   ),
                 ),
               ),
