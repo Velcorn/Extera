@@ -185,9 +185,6 @@ class MatrixLocals extends MatrixLocalizations {
   }
 
   @override
-  String get needPantalaimonWarning => l10n.oopsSomethingWentWrong;
-
-  @override
   String get noPermission => l10n.noKeyForThisMessage;
 
   @override
@@ -366,6 +363,10 @@ class MatrixLocals extends MatrixLocalizations {
 
   @override
   String startedAPoll(String senderName) => l10n.startedAPoll(senderName);
+
+  @override
+  String incomingCallFrom(String senderName) =>
+      l10n.incomingCallFrom(senderName);
 
   // This is currently not used, just to keep up with matrix-dart-sdk upstream.
   // I will reimplement polls to match fluffychat's, I don't know when...
