@@ -80,3 +80,5 @@ lib/generated
 /web/native_executor.js.map
 
 /untranslated_messages.txt
+
+/config/translator_config.json
