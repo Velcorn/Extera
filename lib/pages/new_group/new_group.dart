@@ -99,6 +99,7 @@ class NewGroupController extends State<NewGroup> {
       ],
     );
     Matrix.of(context).client.getRoomById(roomId);
+    await parentSpace?.setSpaceChild(roomId);
     if (!mounted) return;
     context.go('/rooms/$roomId/invite');
   }
@@ -124,6 +125,7 @@ class NewGroupController extends State<NewGroup> {
           ),
       ],
     );
+    await parentSpace?.setSpaceChild(spaceId);
     if (!mounted) return;
     context.pop<String>(spaceId);
   }

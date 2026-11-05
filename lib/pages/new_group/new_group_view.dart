@@ -91,7 +91,13 @@ class NewGroupView extends StatelessWidget {
                           // TODO: account for RTL locales
                           alignment: .centerLeft,
                           child: Text(
-                            'This room/space will be created in ${controller.parentSpace!.name}',
+                            controller.createGroupType == .group
+                                ? L10n.of(context).thisChatWillBeCreatedIn(
+                                    controller.parentSpace!.name,
+                                  )
+                                : L10n.of(context).thisSpaceWillBeCreatedIn(
+                                    controller.parentSpace!.name,
+                                  ),
                           ),
                         ),
                       ),

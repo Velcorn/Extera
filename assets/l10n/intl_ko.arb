@@ -1,6 +1,6 @@
 {
 	"@@locale": "ko",
-	"@@last_modified": "2026-10-25T20:18:23.241Z",
+	"@@last_modified": "2026-11-05T13:20:25.956Z",
 	"about": "소개",
 	"@about": {
 		"type": "String",
@@ -4355,6 +4355,24 @@
 	"@incomingCallFrom": {
 		"placeholders": {
 			"sender": {
+				"type": "String"
+			}
+		}
+	},
+	"incomingCallFrom": "{sender}님의 수신 전화",
+	"theme": "테마",
+	"thisChatWillBeCreatedIn": "이 채팅은 \"{parentSpace}\"에 추가됩니다.",
+	"thisSpaceWillBeCreatedIn": "이 스페이스는 \"{parentSpace}\"에 추가됩니다.",
+	"@thisChatWillBeCreatedIn": {
+		"placeholders": {
+			"parentSpace": {
+				"type": "String"
+			}
+		}
+	},
+	"@thisSpaceWillBeCreatedIn": {
+		"placeholders": {
+			"parentSpace": {
 				"type": "String"
 			}
 		}

@@ -1,6 +1,6 @@
 {
 	"@@locale": "de",
-	"@@last_modified": "2026-10-25T20:16:56.909Z",
+	"@@last_modified": "2026-11-05T13:20:55.482Z",
 	"alwaysUse24HourFormat": "true",
 	"@alwaysUse24HourFormat": {
 		"description": "Set to true to always display time of day in 24 hour format."
@@ -3449,7 +3449,7 @@
 	"downloadUpdateButton": "Update herunterladen",
 	"changelogButton": "Was ist neu?",
 	"updateCheckTitle": "Nach Updates suchen",
-	"updateCheckSubtitle": "",
+	"updateCheckSubtitle": "Bei jedem Start prüfen, ob eine neue Version von Extera erschienen ist.",
 	"useTwemoji": "Twemoji verwenden",
 	"callAction": "Anruf",
 	"resetPrivacy": "Auf Standardeinstellungen zurücksetzen",
@@ -4381,6 +4381,24 @@
 	"@incomingCallFrom": {
 		"placeholders": {
 			"sender": {
+				"type": "String"
+			}
+		}
+	},
+	"incomingCallFrom": "Eingehender Anruf von {sender}",
+	"theme": "Design",
+	"thisChatWillBeCreatedIn": "Dieser Chat wird zu \"{parentSpace}\" hinzugefügt.",
+	"thisSpaceWillBeCreatedIn": "Dieser Space wird zu \"{parentSpace}\" hinzugefügt.",
+	"@thisChatWillBeCreatedIn": {
+		"placeholders": {
+			"parentSpace": {
+				"type": "String"
+			}
+		}
+	},
+	"@thisSpaceWillBeCreatedIn": {
+		"placeholders": {
+			"parentSpace": {
 				"type": "String"
 			}
 		}

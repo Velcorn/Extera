@@ -32,7 +32,7 @@
 	"cleanExif": "EXIFを削除",
 	"cleanExifDescription": "送信前に画像からEXIFメタデータ（カメラモデル、位置情報、時刻）を削除します。",
 	"@@locale": "ja",
-	"@@last_modified": "2026-10-25T20:18:08.794Z",
+	"@@last_modified": "2026-11-05T13:20:32.896Z",
 	"doNotSendIfCantClean": "クリーンできない画像を送信しない",
 	"doNotSendIfCantCleanDescription": "EXIFメタデータを削除できない場合、画像を送信しません",
 	"repeatPassword": "パスワードを再入力",
@@ -4262,6 +4262,24 @@
 	"@incomingCallFrom": {
 		"placeholders": {
 			"sender": {
+				"type": "String"
+			}
+		}
+	},
+	"incomingCallFrom": "{sender}からの着信",
+	"theme": "テーマ",
+	"thisChatWillBeCreatedIn": "このチャットは「{parentSpace}」に追加されます。",
+	"thisSpaceWillBeCreatedIn": "このスペースは「{parentSpace}」に追加されます。",
+	"@thisChatWillBeCreatedIn": {
+		"placeholders": {
+			"parentSpace": {
+				"type": "String"
+			}
+		}
+	},
+	"@thisSpaceWillBeCreatedIn": {
+		"placeholders": {
+			"parentSpace": {
 				"type": "String"
 			}
 		}

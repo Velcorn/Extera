@@ -4247,5 +4247,17 @@
             "sender": {"type": "String"}
         }
     },
-    "theme": "Theme"
+    "theme": "Theme",
+    "thisChatWillBeCreatedIn": "This chat will be added to \"{parentSpace}\".",
+    "@thisChatWillBeCreatedIn": {
+        "placeholders": {
+            "parentSpace": {"type": "String"}
+        }
+    },
+    "thisSpaceWillBeCreatedIn": "This space will be added to \"{parentSpace}\".",
+    "@thisSpaceWillBeCreatedIn": {
+        "placeholders": {
+            "parentSpace": {"type": "String"}
+        }
+    }
 }

@@ -1,6 +1,6 @@
 {
 	"@@locale": "nl",
-	"@@last_modified": "2026-10-25T20:17:13.711Z",
+	"@@last_modified": "2026-11-05T13:20:48.643Z",
 	"@choicesSelected": {
 		"type": "String",
 		"placeholders": {
@@ -3613,7 +3613,7 @@
 	"downloadUpdateButton": "Update downloaden",
 	"changelogButton": "Wat is er nieuw?",
 	"updateCheckTitle": "Controleren op updates",
-	"updateCheckSubtitle": "",
+	"updateCheckSubtitle": "Controleer bij elke start of er een nieuwe versie van Extera is uitgebracht.",
 	"useTwemoji": "Twemoji gebruiken",
 	"callAction": "Bellen",
 	"resetPrivacy": "Standaardinstellingen herstellen",
@@ -4262,6 +4262,24 @@
 	"@incomingCallFrom": {
 		"placeholders": {
 			"sender": {
+				"type": "String"
+			}
+		}
+	},
+	"incomingCallFrom": "Inkomende oproep van {sender}",
+	"theme": "Thema",
+	"thisChatWillBeCreatedIn": "Deze chat wordt toegevoegd aan \"{parentSpace}\".",
+	"thisSpaceWillBeCreatedIn": "Deze space wordt toegevoegd aan \"{parentSpace}\".",
+	"@thisChatWillBeCreatedIn": {
+		"placeholders": {
+			"parentSpace": {
+				"type": "String"
+			}
+		}
+	},
+	"@thisSpaceWillBeCreatedIn": {
+		"placeholders": {
+			"parentSpace": {
 				"type": "String"
 			}
 		}
