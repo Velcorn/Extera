@@ -1635,12 +1635,8 @@ class ChatController extends State<ChatPageWithRoom>
         ? foundEvent?.relationshipEventId
         : null;
     if (threadRootEventId == null && threadRootId != null) {
-      // TODO: open thread and scroll to event
-      return scrollToEventId(
-        threadRootId,
-        scrolledFromEventId,
-        highlightEvent: highlightEvent,
-      );
+      context.go('/rooms/$roomId/threads/$threadRootId?event=$eventId');
+      return;
     }
 
     final eventIndex = foundEvent == null
