@@ -4331,5 +4331,17 @@
     "locationPublicRoomWarningTitle": "Это общедоступный чат",
     "locationPublicRoomWarningText": "Ваше местоположение останется в истории сообщений и может быть сохранено другими участниками. Вы точно хотите продолжить?",
     "locationLargeRoomWarningTitle": "Похоже, этом чате много участников",
-    "locationLargeRoomWarningText": "Здесь больше 50 участников. Ваше местоположение останется в истории сообщений и может быть сохранено другими участниками. Вы точно хотите продолжить?"
+    "locationLargeRoomWarningText": "Здесь больше 50 участников. Ваше местоположение останется в истории сообщений и может быть сохранено другими участниками. Вы точно хотите продолжить?",
+    "thisChatWillBeCreatedIn": "Этот чат будет добавлен в \"{parentSpace}\".",
+    "@thisChatWillBeCreatedIn": {
+        "placeholders": {
+            "parentSpace": {"type": "String"}
+        }
+    },
+    "thisSpaceWillBeCreatedIn": "Это пространство будет добавлено в \"{parentSpace}\".",
+    "@thisSpaceWillBeCreatedIn": {
+        "placeholders": {
+            "parentSpace": {"type": "String"}
+        }
+    }
 }
