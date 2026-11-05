@@ -81,4 +81,4 @@ lib/generated
 
 /untranslated_messages.txt
 
-/config/translator_config.json
+/scripts/translator_config.json
