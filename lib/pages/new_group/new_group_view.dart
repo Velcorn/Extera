@@ -1,3 +1,4 @@
+import 'package:extera_next/widgets/segmented_button/segmented_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:extera_next/config/app_config.dart';
@@ -41,15 +42,15 @@ class NewGroupView extends StatelessWidget {
             children: <Widget>[
               Padding(
                 padding: const EdgeInsets.all(16.0),
-                child: SegmentedButton<CreateGroupType>(
-                  selected: {controller.createGroupType},
+                child: ExpressiveSegmentedButton<CreateGroupType>(
+                  selected: controller.createGroupType,
                   onSelectionChanged: controller.setCreateGroupType,
                   segments: [
-                    ButtonSegment(
+                    ExpressiveButtonSegment(
                       value: CreateGroupType.group,
                       label: Text(L10n.of(context).group),
                     ),
-                    ButtonSegment(
+                    ExpressiveButtonSegment(
                       value: CreateGroupType.space,
                       label: Text(L10n.of(context).space),
                     ),
@@ -82,7 +83,18 @@ class NewGroupView extends StatelessWidget {
                 borderRadius: borderRadius,
                 child: Column(
                   children: [
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 24),
+                    if (controller.parentSpace != null)
+                      Padding(
+                        padding: const .only(bottom: 12, left: 24, right: 24),
+                        child: Align(
+                          // TODO: account for RTL locales
+                          alignment: .centerLeft,
+                          child: Text(
+                            'This room/space will be created in ${controller.parentSpace!.name}',
+                          ),
+                        ),
+                      ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24.0),
                       child: TextField(
