@@ -1,3 +1,8 @@
+## Extera 26.5.9
+- Add support for more languages (Finnish, Ukrainian, Polish, Turkish)
+- Use new group page for creating chats/subspaces in spaces
+- Fix forwarding media galleries
+
 ## Extera 26.5.8
 - Performance improvements related to chat latest message preview
 - Add custom chat tags
