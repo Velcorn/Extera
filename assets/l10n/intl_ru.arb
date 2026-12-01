@@ -1510,6 +1510,11 @@
         "type": "String",
         "placeholders": {}
     },
+    "both": "Оба",
+    "@both": {
+        "type": "String",
+        "placeholders": {}
+    },
     "noPasswordRecoveryDescription": "Вы ещё не добавили способ восстановления пароля.",
     "@noPasswordRecoveryDescription": {
         "type": "String",

@@ -1511,6 +1511,11 @@
         "type": "String",
         "placeholders": {}
     },
+    "both": "Both",
+    "@both": {
+        "type": "String",
+        "placeholders": {}
+    },
     "noPasswordRecoveryDescription": "You have not added a way to recover your password yet.",
     "@noPasswordRecoveryDescription": {
         "type": "String",
@@ -4259,5 +4264,6 @@
         "placeholders": {
             "parentSpace": {"type": "String"}
         }
-    }
+    },
+    "packUsage": "Usage"
 }
