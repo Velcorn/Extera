@@ -3319,6 +3319,7 @@
     "oneOfYourDevicesIsNotVerified": "One of your devices is not verified",
     "noticeChatBackupDeviceVerification": "Note: When you connect all your devices to the key backup, they are automatically verified.",
     "continueText": "Continue",
+    "continueAs": "Continue as...",
     "welcomeText": "Hey Hey 👋 This is Extera. You can sign in to any homeserver, which is compatible with https://matrix.org. And then chat with anyone. It's a huge decentralized messaging network!",
     "blur": "Blur:",
     "opacity": "Opacity:",
