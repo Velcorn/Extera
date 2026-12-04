@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:extera_next/utils/matrix_sdk_extensions/msc4584_soft_ignore.dart';
 import 'package:flutter/services.dart';
 
 import 'package:app_links/app_links.dart';
@@ -204,10 +205,19 @@ class ChatListController extends State<ChatList>
 
   List<Room>? _cachedFilteredRooms;
 
+  bool filterSoftIgnoredRooms(Room room) {
+    final client = Matrix.of(context).client;
+
+    if (client.softIgnoredRooms.contains(room.id)) return false;
+    if (room.directChatMatrixID != null && client.softIgnoredUsers.contains(room.directChatMatrixID)) return false;
+
+    return true;
+  }
+
   List<Room> get filteredRooms {
     _cachedFilteredRooms ??= Matrix.of(
       context,
-    ).client.rooms.where(getRoomFilterByActiveFilter(activeFilter)).toList();
+    ).client.rooms.where(getRoomFilterByActiveFilter(activeFilter)).where(filterSoftIgnoredRooms).toList();
     return _cachedFilteredRooms!;
   }
 

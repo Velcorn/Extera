@@ -67,6 +67,7 @@ enum AppSettings<T> {
     'xyz.extera.next.useExperimentalGalleries',
     false,
   ),
+  useSoftIgnores<bool>('xyz.extera.next.useSoftIgnores', false),
   livekitServerUrl<String>('xyz.extera.livekit_server_url', ''),
   applicationName<String>('xyz.extera.app_name', 'Extera'),
   logoUrl<String>('xyz.extera.logo_url', 'https://extera.xyz/logo.svg'),

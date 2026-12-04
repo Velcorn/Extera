@@ -43,6 +43,7 @@ import 'package:extera_next/pages/settings_notifications/settings_notifications.
 import 'package:extera_next/pages/settings_password/settings_password.dart';
 import 'package:extera_next/pages/settings_ringtone/settings_ringtone.dart';
 import 'package:extera_next/pages/settings_security/settings_security.dart';
+import 'package:extera_next/pages/settings_soft_ignore_list/settings_soft_ignore_list.dart';
 import 'package:extera_next/pages/settings_style/settings_style.dart';
 import 'package:extera_next/pages/sign_in/sign_in_page.dart';
 import 'package:extera_next/widgets/config_viewer.dart';
@@ -455,6 +456,19 @@ abstract class AppRoutes {
                               context,
                               state,
                               SettingsIgnoreList(
+                                initialUserId: state.extra?.toString(),
+                              ),
+                            );
+                          },
+                          redirect: loggedOutRedirect,
+                        ),
+                        GoRoute(
+                          path: 'softignorelist',
+                          pageBuilder: (context, state) {
+                            return defaultPageBuilder(
+                              context,
+                              state,
+                              SettingsSoftIgnoreList(
                                 initialUserId: state.extra?.toString(),
                               ),
                             );

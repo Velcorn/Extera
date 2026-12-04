@@ -40,6 +40,7 @@ import 'package:extera_next/utils/loading_snackbar_extension.dart';
 import 'package:extera_next/utils/matrix_sdk_extensions/event_extension.dart';
 import 'package:extera_next/utils/matrix_sdk_extensions/filtered_timeline_extension.dart';
 import 'package:extera_next/utils/matrix_sdk_extensions/matrix_locals.dart';
+import 'package:extera_next/utils/matrix_sdk_extensions/msc4584_soft_ignore.dart';
 import 'package:extera_next/utils/matrix_sdk_extensions/synapse_admin_extension.dart';
 import 'package:extera_next/utils/neurogate.dart';
 import 'package:extera_next/utils/other_party_can_receive.dart';
@@ -269,9 +270,16 @@ class ChatController extends State<ChatPageWithRoom>
       return;
     }
 
-    final events = timeline!.events
+    var events = timeline!.events
         .filterByThreaded(thread != null)
         .filterByVisibleInGui(threadId: thread?.rootEvent.eventId);
+
+    if (AppSettings.useSoftIgnores.value) {
+      final softIgnoreClient = room.client;
+      events = events
+          .where((event) => !softIgnoreClient.isSoftIgnoredUser(event.senderId))
+          .toList();
+    }
 
     _cachedFilteredEvents = events;
 
