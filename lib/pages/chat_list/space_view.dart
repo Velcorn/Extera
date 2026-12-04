@@ -611,7 +611,7 @@ class _SpaceViewState extends State<SpaceView> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.delete_outlined),
+                    const Icon(Icons.logout_outlined),
                     const SizedBox(width: 12),
                     Text(L10n.of(context).leave),
                   ],
