@@ -4,6 +4,7 @@ import 'package:matrix/matrix.dart';
 import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/utils/matrix_sdk_extensions/matrix_locals.dart';
+import 'package:extera_next/utils/matrix_sdk_extensions/msc4584_soft_ignore.dart';
 
 class ReplyContent extends StatelessWidget {
   final Event replyEvent;
@@ -29,6 +30,10 @@ class ReplyContent extends StatelessWidget {
     final displayEvent = timeline != null
         ? replyEvent.getDisplayEvent(timeline)
         : replyEvent;
+    final client = replyEvent.room.client;
+    final hideReplyContent =
+        AppSettings.useSoftIgnores.value &&
+        client.isSoftIgnoredUser(replyEvent.senderId);
     final fontSize =
         AppSettings.fontSizeFactor.value * AppSettings.messageFontSize.value;
 
@@ -76,44 +81,51 @@ class ReplyContent extends StatelessWidget {
           fit: .loose,
           child: Padding(
             padding: const .symmetric(horizontal: 6, vertical: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                FutureBuilder<User?>(
-                  initialData: displayEvent.senderFromMemoryOrFallback,
-                  future: displayEvent.fetchSenderUser(),
-                  builder: (context, snapshot) {
-                    return Text(
-                      snapshot.data?.calcDisplayname() ??
-                          displayEvent.senderFromMemoryOrFallback
-                              .calcDisplayname(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: textColor ?? color,
-                        fontSize: fontSize,
+            child: hideReplyContent
+                ? Text(
+                    L10n.of(context).hiddenMessage,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textStyle.copyWith(fontStyle: FontStyle.italic),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      FutureBuilder<User?>(
+                        initialData: displayEvent.senderFromMemoryOrFallback,
+                        future: displayEvent.fetchSenderUser(),
+                        builder: (context, snapshot) {
+                          return Text(
+                            snapshot.data?.calcDisplayname() ??
+                                displayEvent.senderFromMemoryOrFallback
+                                    .calcDisplayname(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: textColor ?? color,
+                              fontSize: fontSize,
+                            ),
+                          );
+                        },
                       ),
-                    );
-                  },
-                ),
-                Text(
-                  displayEvent
-                      .calcLocalizedBodyFallback(
-                        MatrixLocals(L10n.of(context)),
-                        withSenderNamePrefix: false,
-                        hideReply: true,
-                        plaintextBody: true,
-                      )
-                      .split('\n')
-                      .first,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                  style: textStyle,
-                ),
-              ],
-            ),
+                      Text(
+                        displayEvent
+                            .calcLocalizedBodyFallback(
+                              MatrixLocals(L10n.of(context)),
+                              withSenderNamePrefix: false,
+                              hideReply: true,
+                              plaintextBody: true,
+                            )
+                            .split('\n')
+                            .first,
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                        style: textStyle,
+                      ),
+                    ],
+                  ),
           ),
         ),
       ],

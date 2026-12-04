@@ -82,3 +82,4 @@ lib/generated
 /untranslated_messages.txt
 
 /scripts/translator_config.json
+/android/build

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:extera_next/utils/matrix_sdk_extensions/msc4584_soft_ignore.dart';
 import 'package:flutter/services.dart';
 
 import 'package:app_links/app_links.dart';
@@ -23,6 +24,7 @@ import 'package:extera_next/utils/platform_infos.dart';
 import 'package:extera_next/utils/show_scaffold_dialog.dart';
 import 'package:extera_next/utils/show_update_snackbar.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/set_status_dialog.dart';
+import 'package:extera_next/widgets/adaptive_dialogs/show_account_chooser_dialog.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_modal_action_popup.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_text_input_dialog.dart';
@@ -203,10 +205,25 @@ class ChatListController extends State<ChatList>
 
   List<Room>? _cachedFilteredRooms;
 
+  bool filterSoftIgnoredRooms(Room room) {
+    final client = Matrix.of(context).client;
+
+    if (client.softIgnoredRooms.contains(room.id)) return false;
+    
+    if (room.membership == .invite) {
+      final membershipEvent = room.getState(EventTypes.RoomMember, client.userID!);
+      if (client.softIgnoredUsers.contains(membershipEvent?.senderId)) return false;  
+    }
+    
+    if (room.directChatMatrixID != null && client.softIgnoredUsers.contains(room.directChatMatrixID)) return false;
+
+    return true;
+  }
+
   List<Room> get filteredRooms {
     _cachedFilteredRooms ??= Matrix.of(
       context,
-    ).client.rooms.where(getRoomFilterByActiveFilter(activeFilter)).toList();
+    ).client.rooms.where(getRoomFilterByActiveFilter(activeFilter)).where(filterSoftIgnoredRooms).toList();
     return _cachedFilteredRooms!;
   }
 
@@ -298,7 +315,7 @@ class ChatListController extends State<ChatList>
         final roomId = response.roomId;
         if (roomId != null) {
           roomSearchResult.chunk.add(
-            PublicRoomsChunk(
+            PublishedRoomsChunk(
               name: searchQuery,
               guestCanJoin: false,
               numJoinedMembers: 0,
@@ -432,7 +449,7 @@ class ChatListController extends State<ChatList>
 
   String? get activeChat => widget.activeChat;
 
-  void _processIncomingSharedMedia(List<SharedMediaFile> files) {
+  void _processIncomingSharedMedia(List<SharedMediaFile> files) async {
     files.removeWhere(
       (file) =>
           file.path.startsWith(AppConfig.deepLinkPrefix) ||
@@ -441,6 +458,22 @@ class ChatListController extends State<ChatList>
     );
 
     if (files.isEmpty) return;
+
+    final matrix = Matrix.of(context);
+    final loggedInClients =
+        matrix.widget.clients.where((client) => client.isLogged()).toList();
+
+    if (loggedInClients.length > 1) {
+      final selectedClient = await showAccountChooserDialog(
+        context: context,
+        clients: loggedInClients,
+      );
+      if (!mounted) return;
+      if (selectedClient == null) return;
+      if (selectedClient != matrix.client) {
+        setActiveClient(selectedClient);
+      }
+    }
 
     showScaffoldDialog(
       context: context,
@@ -818,7 +851,7 @@ class ChatListController extends State<ChatList>
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Icons.delete_outlined,
+                Icons.logout_outlined,
                 color: Theme.of(context).colorScheme.onErrorContainer,
               ),
               const SizedBox(width: 12),

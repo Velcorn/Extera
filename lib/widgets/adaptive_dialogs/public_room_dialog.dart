@@ -192,6 +192,7 @@ class PublicRoomDialog extends StatelessWidget {
                       ).scale(1),
                       textAlign: TextAlign.center,
                       options: const LinkifyOptions(humanize: false),
+                      style: theme.textTheme.bodyMedium,
                       linkStyle: TextStyle(
                         color: theme.colorScheme.primary,
                         decoration: TextDecoration.underline,

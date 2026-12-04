@@ -88,7 +88,7 @@ Make sure that `pubspec.yaml` has a Git reference like this:
 matrix:
   git:
     url: https://source.extera.xyz/Extera/matrix-dart-sdk.git
-    ref: main
+    ref: dev
 ```
 
 ### Build Commands

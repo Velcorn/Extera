@@ -22,6 +22,7 @@ import 'package:extera_next/utils/client_manager.dart';
 import 'package:extera_next/utils/init_with_restore.dart';
 import 'package:extera_next/utils/matrix_sdk_extensions/matrix_file_extension.dart';
 import 'package:extera_next/utils/platform_infos.dart';
+import 'package:extera_next/utils/rich_presence_server.dart';
 import 'package:extera_next/utils/uia_request_manager.dart';
 import 'package:extera_next/utils/voip_plugin.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
@@ -410,6 +411,7 @@ class MatrixState extends State<Matrix> with WidgetsBindingObserver {
     }
 
     createVoipPlugin();
+    unawaited(RichPresenceServer.instance.updateFromSettings(client));
   }
 
   void createVoipPlugin() async {

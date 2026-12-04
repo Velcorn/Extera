@@ -357,21 +357,23 @@ class _ChatListItemState extends State<ChatListItem> {
                               if (widget.room.membership == Membership.join &&
                                   ownMessage)
                                 Icon(
-                                  lastEvent!.receipts
-                                          .where(
-                                            (receipt) =>
-                                                widget
-                                                        .room
-                                                        .directChatMatrixID ==
-                                                    null
-                                                ? receipt.user.id !=
-                                                      client.userID!
-                                                : receipt.user.id ==
-                                                      widget
+                                  lastEvent!.status == EventStatus.error
+                                      ? Icons.close
+                                      : lastEvent.receipts
+                                            .where(
+                                              (receipt) =>
+                                                  widget
                                                           .room
-                                                          .directChatMatrixID,
-                                          )
-                                          .isNotEmpty
+                                                          .directChatMatrixID ==
+                                                      null
+                                                  ? receipt.user.id !=
+                                                        client.userID!
+                                                  : receipt.user.id ==
+                                                        widget
+                                                            .room
+                                                            .directChatMatrixID,
+                                            )
+                                            .isNotEmpty
                                       ? Icons.done_all
                                       : Icons.done,
                                   size: 16,
@@ -427,7 +429,7 @@ class _ChatListItemState extends State<ChatListItem> {
                 ? widget.room.membership == Membership.invite
                       ? IconButton(
                           tooltip: L10n.of(context).decline,
-                          icon: const Icon(Icons.delete_forever_outlined),
+                          icon: const Icon(Icons.close),
                           color: theme.colorScheme.error,
                           onPressed: () async {
                             final consent = await showOkCancelAlertDialog(

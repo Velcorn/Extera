@@ -169,6 +169,30 @@ class EmotesSettingsController extends State<EmotesSettings> {
     });
   }
 
+  List<ImagePackUsage> get usages {
+    final images = pack?.images.values;
+    if (images == null) return [];
+
+    final usages = <ImagePackUsage>{};
+    for (final image in images) {
+      // A missing usage means the image is used as both sticker and emoji.
+      usages.addAll(image.usage ?? ImagePackUsage.values);
+    }
+    return usages.toList();
+  }
+
+  void setPackUsage(Set<ImagePackUsage> usages) {
+    if (pack == null) return;
+    setState(() {
+      for (final image in pack!.images.values) {
+        image.usage = usages.length == ImagePackUsage.values.length
+            ? null
+            : usages.toList();
+      }
+      showSave = true;
+    });
+  }
+
   void submitDisplaynameAction() {
     if (readonly) return;
     packDisplayNameController.text = packDisplayNameController.text.trim();
