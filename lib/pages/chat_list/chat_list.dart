@@ -845,7 +845,7 @@ class ChatListController extends State<ChatList>
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Icons.delete_outlined,
+                Icons.logout_outlined,
                 color: Theme.of(context).colorScheme.onErrorContainer,
               ),
               const SizedBox(width: 12),

@@ -427,7 +427,7 @@ class _ChatListItemState extends State<ChatListItem> {
                 ? widget.room.membership == Membership.invite
                       ? IconButton(
                           tooltip: L10n.of(context).decline,
-                          icon: const Icon(Icons.delete_forever_outlined),
+                          icon: const Icon(Icons.close),
                           color: theme.colorScheme.error,
                           onPressed: () async {
                             final consent = await showOkCancelAlertDialog(
