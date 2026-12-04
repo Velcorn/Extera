@@ -189,6 +189,17 @@ class SettingsSecurityView extends StatelessWidget {
                           const ListDivider(),
                           ListTile(
                             trailing: const Icon(Icons.chevron_right_outlined),
+                            title: Text(L10n.of(context).activityPrivacy),
+                            subtitle: Text(
+                              L10n.of(context).activityPrivacyDescription,
+                            ),
+                            onTap: () => context.push(
+                              '/rooms/settings/security/activity',
+                            ),
+                          ),
+                          const ListDivider(),
+                          ListTile(
+                            trailing: const Icon(Icons.chevron_right_outlined),
                             title: Text(
                               L10n.of(context).individualChatPrivacySettings,
                             ),

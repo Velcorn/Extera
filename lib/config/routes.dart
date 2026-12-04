@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
 import 'package:extera_next/config/themes.dart';
+import 'package:extera_next/pages/activity_privacy/activity_privacy.dart';
 import 'package:extera_next/pages/archive/archive.dart';
 import 'package:extera_next/pages/bootstrap/bootstrap_page.dart';
 import 'package:extera_next/pages/chat/chat.dart';
@@ -481,6 +482,15 @@ abstract class AppRoutes {
                             context,
                             state,
                             const Settings3Pid(),
+                          ),
+                          redirect: loggedOutRedirect,
+                        ),
+                        GoRoute(
+                          path: 'activity',
+                          pageBuilder: (context, state) => defaultPageBuilder(
+                            context,
+                            state,
+                            const ActivityPrivacy(),
                           ),
                           redirect: loggedOutRedirect,
                         ),

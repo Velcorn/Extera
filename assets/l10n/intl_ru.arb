@@ -4360,5 +4360,14 @@
     "softIgnoreUsername": "Мягко игнорировать пользователя",
     "thereAreCountUsersSoftIgnored": "Сейчас мягко игнорируется {count} пользователей.",
     "unignoreUser": "Не игнорировать пользователя",
+    "activityPrivacy": "Приватность активности",
+    "activityPrivacyDescription": "Управление тем, какие приложения могут делиться вашей текущей активностью (игры, музыка и т. д.) с другими",
+    "shareActivity": "Делиться активностью",
+    "shareActivityDescription": "Разрешить локальным приложениям (играм, проигрывателям) показывать в вашем статусе, чем вы сейчас занимаетесь",
+    "richPresenceDefaultAllowNew": "Разрешать новым приложениям по умолчанию",
+    "richPresenceDefaultAllowDescription": "Если выключено, новые подключённые приложения не смогут делиться активностью, пока вы их не разрешите",
+    "richPresenceApps": "Приложения с доступом",
+    "richPresenceNoApps": "Приложения ещё не подключались",
+    "richPresenceServerPort": "Ожидание приложений на порту {port}",
     "hiddenMessage": "Скрытое сообщение"
 }

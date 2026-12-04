@@ -136,6 +136,15 @@ enum AppSettings<T> {
     true,
   ),
   ringtone<String>('xyz.extera.next.ringtone', 'system'),
+  richPresenceEnabled<bool>('xyz.extera.next.richPresenceEnabled', false),
+  richPresenceDefaultAllow<bool>(
+    'xyz.extera.next.richPresenceDefaultAllow',
+    false,
+  ),
+  richPresenceAppPolicies<String>(
+    'xyz.extera.next.richPresenceAppPolicies',
+    '{}',
+  ),
   audioRecordingNumChannels<int>('audioRecordingNumChannels', 1),
   audioRecordingAutoGain<bool>('audioRecordingAutoGain', true),
   audioRecordingEchoCancel<bool>('audioRecordingEchoCancel', false),

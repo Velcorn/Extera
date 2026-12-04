@@ -4287,6 +4287,23 @@
     },
     "unignoreUser": "Unignore user",
     "@unignoreUser": {},
+    "activityPrivacy": "Activity privacy",
+    "activityPrivacyDescription": "Control which apps can share your current activity (games, music, etc.) with other people",
+    "shareActivity": "Share your activity",
+    "shareActivityDescription": "Let local apps (games, music players) update your public status with what you are currently doing",
+    "richPresenceDefaultAllowNew": "Allow new apps by default",
+    "richPresenceDefaultAllowDescription": "When off, newly connected apps can't share activity until you allow them",
+    "richPresenceApps": "Apps with access",
+    "richPresenceNoApps": "No apps have connected yet",
+    "richPresenceServerPort": "Listening for apps on port {port}",
+    "@richPresenceServerPort": {
+        "type": "String",
+        "placeholders": {
+            "port": {
+                "type": "int"
+            }
+        }
+    },
     "hiddenMessage": "Hidden message",
     "@hiddenMessage": {}
 }
