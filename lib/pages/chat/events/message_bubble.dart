@@ -29,6 +29,8 @@ import '../../../utils/url_launcher.dart';
 import 'gallery_content.dart';
 import 'message_content.dart';
 import 'message_reactions.dart';
+import 'read_receipt_avatars.dart';
+import 'read_receipt_style.dart';
 import 'reply_content.dart';
 import 'state_message.dart';
 
@@ -290,6 +292,11 @@ class _MessageBubbleState extends State<MessageBubble> {
     final alignment = isLeftAligned ? Alignment.topLeft : Alignment.topRight;
     final hasBeenRead = widget.hasBeenRead;
 
+    final readReceipts = currentReadReceiptStyle == ReadReceiptStyle.avatars
+        ? ReadReceiptAvatars.receiptsFor(event)
+        : const <Receipt>[];
+    final showReadReceipts = readReceipts.isNotEmpty;
+
     var color = theme.colorScheme.surfaceContainerHigh;
     final displayTime =
         (event.type == EventTypes.RoomCreate ||
@@ -436,6 +443,10 @@ class _MessageBubbleState extends State<MessageBubble> {
                     color: color,
                     size: 13,
                   )
+                : (currentReadReceiptStyle == ReadReceiptStyle.avatars &&
+                      event.status != .sending &&
+                      event.status != EventStatus.error)
+                ? const SizedBox.shrink()
                 : Icon(
                     event.status == .sending
                         ? Icons.watch_later_outlined
@@ -976,7 +987,8 @@ class _MessageBubbleState extends State<MessageBubble> {
         displayTime ||
         widget.selected ||
         widget.displayReadMarker ||
-        forwardedHeader != null) {
+        forwardedHeader != null ||
+        showReadReceipts) {
       container = Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: isLeftAligned
@@ -1011,6 +1023,7 @@ class _MessageBubbleState extends State<MessageBubble> {
             ),
           ?forwardedHeader,
           row,
+          if (showReadReceipts) ReadReceiptAvatars(readReceipts),
           if (showReactionsRow)
             Padding(
               padding: EdgeInsets.only(

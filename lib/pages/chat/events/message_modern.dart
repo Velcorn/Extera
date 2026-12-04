@@ -23,6 +23,8 @@ import '../../../config/app_config.dart';
 import '../../../utils/matrix_sdk_extensions/event_forwarded.dart';
 import 'message_content.dart';
 import 'message_reactions.dart';
+import 'read_receipt_avatars.dart';
+import 'read_receipt_style.dart';
 import 'reply_content.dart';
 import 'state_message.dart';
 
@@ -230,6 +232,11 @@ class _MessageModernState extends State<MessageModern> {
     final client = Matrix.of(context).client;
     final ownMessage = event.senderId == client.userID;
     // final hasBeenRead = widget.hasBeenRead;
+
+    final readReceipts = currentReadReceiptStyle == ReadReceiptStyle.avatars
+        ? ReadReceiptAvatars.receiptsFor(event)
+        : const <Receipt>[];
+    final showReadReceipts = readReceipts.isNotEmpty;
 
     final displayTime =
         (event.type == EventTypes.RoomCreate ||
@@ -588,7 +595,8 @@ class _MessageModernState extends State<MessageModern> {
     if (showReactionsRow ||
         displayTime ||
         widget.selected ||
-        widget.displayReadMarker) {
+        widget.displayReadMarker ||
+        showReadReceipts) {
       container = Column(
         mainAxisSize: .min,
         crossAxisAlignment: .start,
@@ -625,6 +633,7 @@ class _MessageModernState extends State<MessageModern> {
               ),
             ),
           row,
+          if (showReadReceipts) ReadReceiptAvatars(readReceipts),
           if (showReactionsRow)
             Padding(
               padding: const .only(bottom: 4.0, left: 52.0, right: 12.0),

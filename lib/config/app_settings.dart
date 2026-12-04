@@ -29,6 +29,10 @@ enum AppSettings<T> {
     'xyz.extera.bubbleSide',
     'both',
   ), // oneSide | adaptive | both
+  readReceiptsStyle<String>(
+    'xyz.extera.readReceiptsStyle',
+    'checkmarks',
+  ), // checkmarks | avatars
 
   chatFilter<String>('xyz.extera.chatFilter', ''),
   uiFont<String>('xyz.extera.uiFont', 'Roboto'),
