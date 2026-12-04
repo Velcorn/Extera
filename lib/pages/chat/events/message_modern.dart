@@ -401,6 +401,22 @@ class _MessageModernState extends State<MessageModern> {
                         onChanged: (_) => widget.onSelect(event, null),
                       ),
                     )
+                  else if (event.status == EventStatus.error ||
+                      event.fileSendingStatus != null)
+                    SizedBox(
+                      width: 36,
+                      child: Center(
+                        child: SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: event.status == EventStatus.error
+                              ? const Icon(Icons.error, color: Colors.red)
+                              : const CircularProgressIndicator.adaptive(
+                                  strokeWidth: 1,
+                                ),
+                        ),
+                      ),
+                    )
                   else if (nextEventSameSender)
                     const SizedBox(width: 36)
                   else

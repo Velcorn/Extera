@@ -357,21 +357,23 @@ class _ChatListItemState extends State<ChatListItem> {
                               if (widget.room.membership == Membership.join &&
                                   ownMessage)
                                 Icon(
-                                  lastEvent!.receipts
-                                          .where(
-                                            (receipt) =>
-                                                widget
-                                                        .room
-                                                        .directChatMatrixID ==
-                                                    null
-                                                ? receipt.user.id !=
-                                                      client.userID!
-                                                : receipt.user.id ==
-                                                      widget
+                                  lastEvent!.status == EventStatus.error
+                                      ? Icons.close
+                                      : lastEvent.receipts
+                                            .where(
+                                              (receipt) =>
+                                                  widget
                                                           .room
-                                                          .directChatMatrixID,
-                                          )
-                                          .isNotEmpty
+                                                          .directChatMatrixID ==
+                                                      null
+                                                  ? receipt.user.id !=
+                                                        client.userID!
+                                                  : receipt.user.id ==
+                                                        widget
+                                                            .room
+                                                            .directChatMatrixID,
+                                            )
+                                            .isNotEmpty
                                       ? Icons.done_all
                                       : Icons.done,
                                   size: 16,
