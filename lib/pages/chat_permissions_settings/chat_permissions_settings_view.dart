@@ -116,7 +116,7 @@ class ChatPermissionsSettingsView extends StatelessWidget {
           ),
           _PermissionEntry(
             title: l10n.endPolls,
-            permissionKey: 'org.matrix.msc3381.poll.end',
+            permissionKey: EventTypes.PollEnd,
             category: 'events',
             isStateEvent: false,
           ),

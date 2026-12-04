@@ -94,6 +94,7 @@ class _MessageModernState extends State<MessageModern> {
     EventTypes.Sticker,
     EventTypes.Encrypted,
     PollEvents.pollStart,
+    PollEvents.pollStartUnstable,
   };
 
   static const _renderableEventTypes = {
@@ -102,6 +103,7 @@ class _MessageModernState extends State<MessageModern> {
     EventTypes.Encrypted,
     EventTypes.CallInvite,
     PollEvents.pollStart,
+    PollEvents.pollStartUnstable,
   };
 
   // static const double _statusRowReservedWidth = 68.0;

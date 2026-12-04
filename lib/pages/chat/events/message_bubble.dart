@@ -263,6 +263,7 @@ class _MessageBubbleState extends State<MessageBubble> {
       EventTypes.Encrypted,
       EventTypes.CallInvite,
       PollEvents.pollStart,
+      PollEvents.pollStartUnstable,
     }.contains(event.type)) {
       if (event.type.startsWith('m.call.')) {
         return const SizedBox.shrink();
@@ -312,6 +313,7 @@ class _MessageBubbleState extends State<MessageBubble> {
           EventTypes.Sticker,
           EventTypes.Encrypted,
           PollEvents.pollStart,
+          PollEvents.pollStartUnstable,
         }.contains(widget.nextEvent!.type) &&
         widget.nextEvent!.senderId == event.senderId &&
         !displayTime;
@@ -323,6 +325,7 @@ class _MessageBubbleState extends State<MessageBubble> {
           EventTypes.Sticker,
           EventTypes.Encrypted,
           PollEvents.pollStart,
+          PollEvents.pollStartUnstable,
         }.contains(widget.previousEvent!.type) &&
         widget.previousEvent!.senderId == event.senderId &&
         widget.previousEvent!.originServerTs.sameEnvironment(

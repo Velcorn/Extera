@@ -1462,10 +1462,11 @@ class ChatController extends State<ChatPageWithRoom>
     if (client == null) return;
     if (event.senderId != client.userID) return;
     await room.sendEvent({
-      'org.matrix.msc1767.text': 'Ended poll',
       'm.relates_to': {'rel_type': 'm.reference', 'event_id': event.eventId},
-      'body': 'Ended poll',
-    }, type: 'org.matrix.msc3381.poll.end');
+      PollEventContent.mTextJsonKey: [
+        {'body': 'Ended poll'},
+      ],
+    }, type: PollEventContent.endType);
   }
 
   void redactEventsAction({Event? event}) async {
