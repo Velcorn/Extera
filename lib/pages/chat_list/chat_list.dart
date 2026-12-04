@@ -209,6 +209,12 @@ class ChatListController extends State<ChatList>
     final client = Matrix.of(context).client;
 
     if (client.softIgnoredRooms.contains(room.id)) return false;
+    
+    if (room.membership == .invite) {
+      final membershipEvent = room.getState(EventTypes.RoomMember, client.userID!);
+      if (client.softIgnoredUsers.contains(membershipEvent?.senderId)) return false;  
+    }
+    
     if (room.directChatMatrixID != null && client.softIgnoredUsers.contains(room.directChatMatrixID)) return false;
 
     return true;
