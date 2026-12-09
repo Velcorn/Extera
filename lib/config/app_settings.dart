@@ -75,6 +75,7 @@ enum AppSettings<T> {
     'xyz.extera.showSpaceRoomsInGlobalList',
     true,
   ),
+  unifiedChatList<bool>('xyz.extera.unifiedChatList', false),
   unifiedPushRegistered<bool>('chat.fluffy.unifiedpush.registered', false),
   unifiedPushEndpoint<String>('chat.fluffy.unifiedpush.endpoint', ''),
   showNoGoogle<bool>('chat.fluffy.show_no_google', false),

@@ -127,6 +127,15 @@ class ChatListController extends State<ChatList>
   });
 
   void onChatTap(Room room) async {
+    final matrix = Matrix.of(context);
+    if (room.client != matrix.client) {
+      setState(() {
+        _cachedSpaces = null;
+        _cachedSpacesIds = null;
+        _activeSpaceId = null;
+        matrix.setActiveClient(room.client);
+      });
+    }
     if (room.membership == Membership.invite) {
       if (room.isSpace) {
         // For spaces, keep the old behavior since they can't be opened as chat
@@ -196,11 +205,36 @@ class ChatListController extends State<ChatList>
 
   List<Room>? _cachedFilteredRooms;
 
+  /// Whether the chat list merges the rooms of every logged-in account.
+  bool get showAllAccounts =>
+      AppSettings.unifiedChatList.value && Matrix.of(context).isMultiAccount;
+
+  /// Clients whose rooms appear in the list.
+  List<Client> get visibleClients {
+    final matrix = Matrix.of(context);
+    if (!showAllAccounts) return [matrix.client];
+    return matrix.widget.clients.where((c) => c.isLogged()).toList();
+  }
+
+  static int _compareRoomsAcrossAccounts(Room a, Room b) {
+    final aInvite = a.membership == Membership.invite;
+    final bInvite = b.membership == Membership.invite;
+    if (aInvite != bInvite) return aInvite ? -1 : 1;
+    if (a.isFavourite != b.isFavourite) return a.isFavourite ? -1 : 1;
+    return b.latestEventReceivedTime.compareTo(a.latestEventReceivedTime);
+  }
+
   List<Room> get filteredRooms {
-    _cachedFilteredRooms ??= Matrix.of(
-      context,
-    ).client.rooms.where(getRoomFilterByActiveFilter(activeFilter)).toList();
-    return _cachedFilteredRooms!;
+    if (_cachedFilteredRooms != null) return _cachedFilteredRooms!;
+    final filter = getRoomFilterByActiveFilter(activeFilter);
+    final clients = visibleClients;
+    if (clients.length == 1) {
+      // Keep the SDK's own ordering for the single-account case.
+      return _cachedFilteredRooms = clients.single.rooms.where(filter).toList();
+    }
+    return _cachedFilteredRooms =
+        clients.expand((c) => c.rooms.where(filter)).toList()
+          ..sort(_compareRoomsAcrossAccounts);
   }
 
   bool isSearchMode = false;
@@ -467,7 +501,7 @@ class ChatListController extends State<ChatList>
     }
   }
 
-  StreamSubscription<SyncUpdate>? _syncSubscription;
+  List<StreamSubscription<SyncUpdate>> _syncSubscriptions = [];
 
   @override
   void initState() {
@@ -494,12 +528,14 @@ class ChatListController extends State<ChatList>
       );
     });
 
-    _syncSubscription = Matrix.of(context).client.onSync.stream
-        .where((s) => s.hasRoomUpdate)
-        .listen((_) {
-          _cachedFilteredRooms = null;
-          _cachedSpaces = null;
-        });
+    _syncSubscriptions = Matrix.of(context).widget.clients
+        .map(
+          (c) => c.onSync.stream.where((s) => s.hasRoomUpdate).listen((_) {
+            _cachedFilteredRooms = null;
+            _cachedSpaces = null;
+          }),
+        )
+        .toList();
 
     super.initState();
   }
@@ -509,7 +545,9 @@ class ChatListController extends State<ChatList>
     _intentDataStreamSubscription?.cancel();
     _intentFileStreamSubscription?.cancel();
     _intentUriStreamSubscription?.cancel();
-    _syncSubscription?.cancel();
+    for (final sub in _syncSubscriptions) {
+      sub.cancel();
+    }
     scrollController.removeListener(_onScroll);
     scrollController.dispose();
     searchController.dispose();

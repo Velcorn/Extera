@@ -3551,6 +3551,7 @@
         }
     },
     "showSpaceRoomsInGlobalList": "Show rooms from spaces alongside other rooms",
+    "unifiedChatList": "Show chats from all accounts together",
     "newInvitation": "New invitation",
     "featureSwitches": "Labs",
     "useLegacyAppBar": "Legacy search bar",

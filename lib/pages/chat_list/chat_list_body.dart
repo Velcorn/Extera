@@ -254,12 +254,19 @@ class ChatListViewBody extends StatelessWidget {
                       return ChatListItem(
                         room,
                         space: space,
-                        key: Key('chat_list_item_${room.id}'),
+                        key: Key(
+                          'chat_list_item_${room.client.clientName}_${room.id}',
+                        ),
                         filter: filter,
+                        accountLabel: controller.showAllAccounts
+                            ? room.client.userID?.localpart
+                            : null,
                         onTap: () => controller.onChatTap(room),
                         onLongPress: (context) =>
                             controller.chatContextAction(room, context, space),
-                        activeChat: controller.activeChat == room.id,
+                        activeChat:
+                            controller.activeChat == room.id &&
+                            room.client == Matrix.of(context).client,
                         firstElement: i == 0,
                         lastElement: rooms.length - 1 == i,
                       );

@@ -11,7 +11,6 @@ import 'package:extera_next/utils/room_status_extension.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:extera_next/widgets/future_loading_dialog.dart';
 import 'package:extera_next/widgets/hover_builder.dart';
-import 'package:extera_next/widgets/matrix.dart';
 import '../../config/themes.dart';
 import '../../utils/date_time_extension.dart';
 import '../../widgets/avatar.dart';
@@ -30,6 +29,9 @@ class ChatListItem extends StatelessWidget {
   final void Function() onTap;
   final String? filter;
 
+  /// Shown next to the room name when chats of several accounts are merged.
+  final String? accountLabel;
+
   const ChatListItem(
     this.room, {
     this.activeChat = false,
@@ -38,6 +40,7 @@ class ChatListItem extends StatelessWidget {
     this.onLongPress,
     this.onForget,
     this.filter,
+    this.accountLabel,
     this.space,
     this.firstElement = false,
     this.lastElement = false,
@@ -46,7 +49,6 @@ class ChatListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final client = Matrix.of(context).client;
     final theme = Theme.of(context);
 
     final isMuted = room.pushRuleState != PushRuleState.notify;
@@ -187,6 +189,28 @@ class ChatListItem extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (accountLabel != null)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4.0),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.secondaryContainer,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          accountLabel!,
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: theme.colorScheme.onSecondaryContainer,
+                          ),
+                        ),
+                      ),
+                    ),
                   if (isMuted)
                     const Padding(
                       padding: EdgeInsets.only(left: 4.0),
@@ -315,7 +339,7 @@ class ChatListItem extends StatelessWidget {
                                                   room.directChatMatrixID ==
                                                       null
                                                   ? receipt.user.id !=
-                                                        client.userID!
+                                                        room.client.userID!
                                                   : receipt.user.id ==
                                                         room.directChatMatrixID,
                                             )

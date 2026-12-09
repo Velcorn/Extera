@@ -7,6 +7,7 @@ import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/utils/platform_infos.dart';
 import 'package:extera_next/widgets/layouts/max_width_body.dart';
 import 'package:extera_next/widgets/list_divider.dart';
+import 'package:extera_next/widgets/matrix.dart';
 import 'package:extera_next/widgets/settings_switch_list_tile.dart';
 import 'settings_navigation.dart';
 
@@ -78,6 +79,13 @@ class SettingsNavigationView extends StatelessWidget {
                         title: L10n.of(context).showSpaceRoomsInGlobalList,
                         setting: AppSettings.showSpaceRoomsInGlobalList,
                       ),
+                      if (Matrix.of(context).isMultiAccount) ...[
+                        const ListDivider(),
+                        SettingsSwitchListTile.adaptive(
+                          title: L10n.of(context).unifiedChatList,
+                          setting: AppSettings.unifiedChatList,
+                        ),
+                      ],
                       if (PlatformInfos.isMobile) ...[
                         const ListDivider(),
                         SettingsSwitchListTile.adaptive(
