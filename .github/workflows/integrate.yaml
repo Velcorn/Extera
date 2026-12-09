@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout matrix-dart-sdk (path dependency)
+        run: git clone --depth 1 https://github.com/ExteraApp/matrix-dart-sdk.git ../matrix-dart-sdk
       - run: ./scripts/generate-locale-config.sh
       - run: git diff --exit-code
       - run: cat .github/workflows/versions.env >> $GITHUB_ENV
@@ -34,6 +36,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout matrix-dart-sdk (path dependency)
+        run: git clone --depth 1 https://github.com/ExteraApp/matrix-dart-sdk.git ../matrix-dart-sdk
       - run: cat .github/workflows/versions.env >> $GITHUB_ENV
       - uses: actions/setup-java@v4
         with:
@@ -50,6 +54,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout matrix-dart-sdk (path dependency)
+        run: git clone --depth 1 https://github.com/ExteraApp/matrix-dart-sdk.git ../matrix-dart-sdk
       - run: cat .github/workflows/versions.env >> $GITHUB_ENV
       - uses: subosito/flutter-action@v2
         with:
@@ -67,6 +73,8 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'self-hosted' || 'ubuntu-latest'}}
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout matrix-dart-sdk (path dependency)
+        run: git clone --depth 1 https://github.com/ExteraApp/matrix-dart-sdk.git ../matrix-dart-sdk
       - run: cat .github/workflows/versions.env >> $GITHUB_ENV
       - name: Install dependencies
         run: sudo apt-get update && sudo apt-get install git wget curl clang cmake ninja-build pkg-config libgtk-3-dev libblkid-dev liblzma-dev libjsoncpp-dev cmake-data libsecret-1-dev libsecret-1-0 librhash0 libssl-dev libwebkit2gtk-4.1-dev -y
@@ -81,6 +89,8 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout matrix-dart-sdk (path dependency)
+        run: git clone --depth 1 https://github.com/ExteraApp/matrix-dart-sdk.git ../matrix-dart-sdk
       - run: cat .github/workflows/versions.env >> $GITHUB_ENV
       - uses: subosito/flutter-action@v2
         with:
