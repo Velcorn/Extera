@@ -160,6 +160,14 @@ class BackgroundPush {
     return _instance ??= BackgroundPush._([client]);
   }
 
+  /// Used by the headless background isolate: it must know every account,
+  /// otherwise pushes for non-first accounts can't be resolved.
+  factory BackgroundPush.withClients(List<Client> clients) {
+    final instance = _instance ??= BackgroundPush._(clients);
+    instance.clients = clients;
+    return instance;
+  }
+
   factory BackgroundPush(
     MatrixState matrix, {
     final void Function(String errorMsg, {Uri? link})? onFcmError,
@@ -289,6 +297,25 @@ class BackgroundPush {
     }
   }
 
+  /// Registers push for a single account that was added after startup.
+  Future<void> registerClient(Client client) async {
+    if (!clients.contains(client)) clients.add(client);
+    if (!PlatformInfos.isMobile || !client.isLogged()) return;
+    if (!PlatformInfos.isIOS &&
+        (await UnifiedPush.getDistributor()) != null) {
+      await UnifiedPush.register(instance: client.clientName);
+    } else if (_fcmToken?.isNotEmpty ?? false) {
+      await setupPusher(
+        gatewayUrl: AppSettings.pushNotificationsGatewayUrl.value,
+        token: _fcmToken,
+        client: client,
+      );
+    } else {
+      upAction = false;
+      await setupPush(clients);
+    }
+  }
+
   final pusherDataMessageFormat = Platform.isAndroid
       ? 'android'
       : Platform.isIOS
@@ -312,13 +339,13 @@ class BackgroundPush {
         matrix!.store.remove(AppSettings.unifiedPushEndpoint.key);
       }
 
-      final registered = AppSettings.unifiedPushRegistered.value;
-
-      matrix!.store.setBool(
-        clients.first.clientName + AppSettings.unifiedPushRegistered.key,
-        registered,
-      );
-      matrix!.store.remove(AppSettings.unifiedPushRegistered.key);
+      if (matrix!.store.containsKey(AppSettings.unifiedPushRegistered.key)) {
+        matrix!.store.setBool(
+          clients.first.clientName + AppSettings.unifiedPushRegistered.key,
+          AppSettings.unifiedPushRegistered.value,
+        );
+        matrix!.store.remove(AppSettings.unifiedPushRegistered.key);
+      }
     }
 
     if (!clients.any(
@@ -524,7 +551,11 @@ class BackgroundPush {
       //<GOOGLE_SERVICES>final fcmToken = await firebase.getToken();
       //<GOOGLE_SERVICES>oldTokens.add(fcmToken);
     } catch (_) {}
-    final client = clientFromInstance(i, clients) ?? clients.first;
+    final client = clientFromInstance(i, clients);
+    if (client == null) {
+      Logs().w('[Push] New endpoint for unknown instance $i, ignoring');
+      return;
+    }
     await setupPusher(
       gatewayUrl: endpoint,
       token: newEndpoint,
@@ -578,7 +609,7 @@ class BackgroundPush {
       clients: clients,
       l10n: l10n,
       activeRoomId: matrix?.activeRoomId,
-      activeClient: clientFromInstance(i, clients),
+      activeClient: matrix?.client,
       flutterLocalNotificationsPlugin: _flutterLocalNotificationsPlugin,
       instance: i,
       useNotificationActions:

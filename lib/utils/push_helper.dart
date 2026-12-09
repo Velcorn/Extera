@@ -100,7 +100,12 @@ class PushHelper {
       // This prevents duplicate push notifications when 2+ accounts share a room.
       if (notification.roomId != null && clients.isNotEmpty) {
         final firstClientInRoom = clients.firstWhereOrNull(
-          (c) => c.rooms.any((r) => r.id == notification.roomId),
+          (c) => c.rooms.any(
+            (r) =>
+                r.id == notification.roomId &&
+                r.membership == Membership.join &&
+                r.pushRuleState == PushRuleState.notify,
+          ),
         );
         if (firstClientInRoom != null && firstClientInRoom != client) {
           Logs().v(
@@ -123,24 +128,27 @@ class PushHelper {
 
       if (event == null) {
         Logs().v('Notification is a clearing indicator.');
-        if (notification.counts?.unread == null ||
-            notification.counts?.unread == 0) {
-          await flutterLocalNotificationsPlugin.cancelAll();
-        } else {
-          // Make sure client is fully loaded and synced before dismiss notifications:
-          await client.roomsLoading;
+        // Only touch notifications that belong to THIS account's rooms;
+        // other accounts' notifications must survive.
+        final allRead =
+            notification.counts?.unread == null ||
+            notification.counts?.unread == 0;
+        await client.roomsLoading;
+        if (!allRead) {
+          // Make sure client is synced before dismissing notifications:
           await client.oneShotSync();
-          final activeNotifications = await flutterLocalNotificationsPlugin
-              .getActiveNotifications();
-          for (final activeNotification in activeNotifications) {
-            final room = client.rooms.singleWhereOrNull(
-              (room) => room.id.hashCode == activeNotification.id,
-            );
-            if (room == null || !room.isUnreadOrInvited) {
-              flutterLocalNotificationsPlugin.cancel(
-                id: activeNotification.id!,
-              );
-            }
+        }
+        final activeNotifications = await flutterLocalNotificationsPlugin
+            .getActiveNotifications();
+        for (final activeNotification in activeNotifications) {
+          final id = activeNotification.id;
+          if (id == null) continue;
+          final room = client.rooms.firstWhereOrNull(
+            (room) => room.id.hashCode == id,
+          );
+          if (room == null) continue;
+          if (allRead || !room.isUnreadOrInvited) {
+            await flutterLocalNotificationsPlugin.cancel(id: id);
           }
         }
         return null;
@@ -162,9 +170,8 @@ class PushHelper {
     if (clients.isEmpty) return null;
     if (instance == null) return clients.first;
     return clients.firstWhereOrNull(
-          (client) => client.clientName == instance,
-        ) ??
-        clients.first;
+      (client) => client.clientName == instance,
+    );
   }
 
   Future<void> _crashHandler(Object e, StackTrace s) async {
