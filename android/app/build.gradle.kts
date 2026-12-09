@@ -44,7 +44,21 @@ android {
         jvmTarget = JavaVersion.VERSION_11.toString()
     }
 
+    // Side-by-side "dev" build: enabled only when a dev keystore is supplied via
+    // EXTERA_DEV_KEYSTORE (+ EXTERA_DEV_KEYSTORE_PASSWORD). Official builds are unaffected.
+    val devKeystorePath = System.getenv("EXTERA_DEV_KEYSTORE")
+    val devBuild = devKeystorePath != null && file(devKeystorePath).exists()
+
     signingConfigs {
+        if (devBuild) {
+            create("dev") {
+                storeFile = file(devKeystorePath!!)
+                storeType = "pkcs12"
+                storePassword = System.getenv("EXTERA_DEV_KEYSTORE_PASSWORD")
+                keyAlias = "dev"
+                keyPassword = System.getenv("EXTERA_DEV_KEYSTORE_PASSWORD")
+            }
+        }
        create("release") {
             keyAlias = "dummyAlias"
             keyPassword = "dummyPassword"
@@ -71,11 +85,17 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = "Extera Next"
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName(if (devBuild) "dev" else "release")
+            if (devBuild) {
+                applicationIdSuffix = ".dev"
+                versionNameSuffix = "-dev"
+                manifestPlaceholders["appLabel"] = "Extera Dev"
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
