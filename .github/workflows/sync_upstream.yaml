@@ -1,0 +1,39 @@
+name: Sync upstream
+
+# Fork-only (GitHub). Mirrors upstream (Forgejo) main into this fork's main.
+# main never carries fork changes: those live on feature branches and dev.
+# Pushing upstream commits that touch workflow files needs a token with the
+# "workflows" permission: store one as the SYNC_TOKEN secret.
+
+on:
+  schedule:
+    - cron: '37 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  UPSTREAM_REPO: https://source.extera.xyz/Extera/Extera.git
+  UPSTREAM_BRANCH: main
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+
+      - name: Mirror upstream main
+        run: |
+          git fetch "$UPSTREAM_REPO" "$UPSTREAM_BRANCH"
+          upstream="$(git rev-parse FETCH_HEAD)"
+          if [ "$upstream" = "$(git rev-parse HEAD)" ]; then
+            echo "main already matches upstream ($upstream)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git push --force origin "$upstream:refs/heads/main"
+          echo "main updated to upstream $upstream" >> "$GITHUB_STEP_SUMMARY"

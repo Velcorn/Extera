@@ -1,0 +1,161 @@
+name: Vextera builds
+
+# Fork-only (GitHub). Builds the vextera Android APK (arm64, e.g. Pixel 9 Pro)
+# and an Arch Linux package from source, and publishes both as the rolling
+# "dev-latest" prerelease when building dev.
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build
+        required: true
+        default: dev
+
+concurrency:
+  group: vextera-${{ inputs.ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # upstream .tool_versions.yaml lags pubspec.lock, which needs >=3.47
+  FLUTTER_VERSION: 3.47.9
+  SDK_REPO: https://source.extera.xyz/Extera/matrix-dart-sdk.git
+  SDK_BRANCH: dev
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout matrix-dart-sdk (path dependency)
+        run: git clone --depth 1 -b "$SDK_BRANCH" "$SDK_REPO" ../matrix-dart-sdk
+
+      - name: Load pinned tool versions
+        run: grep -Ev '^[[:space:]]*(#|$)' .github/workflows/versions.env >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: zulu
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - run: ./scripts/vextera/rebrand.sh
+
+      - name: Write signing config
+        env:
+          DEV_KEYSTORE_BASE64: ${{ secrets.DEV_KEYSTORE_BASE64 }}
+          DEV_KEYSTORE_PASSWORD: ${{ secrets.DEV_KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$DEV_KEYSTORE_BASE64" || { echo "::error::DEV_KEYSTORE_BASE64 secret missing"; exit 1; }
+          printf '%s' "$DEV_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/dev.p12"
+          cat > android/key.properties <<PROPS
+          storeFile=$RUNNER_TEMP/dev.p12
+          storePassword=$DEV_KEYSTORE_PASSWORD
+          keyAlias=dev
+          keyPassword=$DEV_KEYSTORE_PASSWORD
+          PROPS
+
+      - run: flutter pub get
+
+      - name: Build APK
+        run: |
+          flutter build apk --flavor fRelease --release \
+            --target-platform android-arm64 --build-number=${{ github.run_number }}
+          mv build/app/outputs/flutter-apk/app-*release.apk vextera-arm64.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vextera-apk
+          path: vextera-arm64.apk
+          retention-days: 30
+
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Install build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed \
+            git curl unzip zip which xz clang cmake ninja pkgconf rustup \
+            gtk3 util-linux-libs jsoncpp libsecret rhash openssl webkit2gtk-4.1 \
+            gstreamer gst-plugins-base gst-plugins-good libkeybinder3 \
+            libpulse alsa-lib libx11 libxcb libxrandr libxcomposite \
+            libxdamage libxrender libxtst libxi mesa xdg-user-dirs
+          git config --global --add safe.directory '*'
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Checkout matrix-dart-sdk (path dependency)
+        run: git clone --depth 1 -b "$SDK_BRANCH" "$SDK_REPO" ../matrix-dart-sdk
+
+      - name: Install Flutter and Rust
+        run: |
+          git clone --depth 1 -b "$FLUTTER_VERSION" https://github.com/flutter/flutter.git /opt/flutter
+          echo /opt/flutter/bin >> "$GITHUB_PATH"
+          rustup default stable
+
+      - run: ./scripts/vextera/rebrand.sh
+
+      - name: Build Linux bundle
+        run: |
+          flutter config --no-analytics
+          flutter pub get
+          flutter build linux --release --build-number=${{ github.run_number }}
+
+      - name: Build pacman package
+        run: |
+          tar -czf packaging/arch/vextera-bundle.tar.gz -C build/linux/x64/release bundle
+          useradd -m builder
+          chown -R builder packaging/arch
+          export VEXTERA_PKGVER="$(date -u +%Y%m%d).${{ github.run_number }}"
+          (cd packaging/arch && sudo -u builder --preserve-env=VEXTERA_PKGVER makepkg --nodeps)
+          mv packaging/arch/vextera-*.pkg.tar.zst .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vextera-arch
+          path: vextera-*.pkg.tar.zst
+          retention-days: 30
+
+  release:
+    needs: [apk, arch]
+    if: github.event_name == 'push' || inputs.ref == 'dev'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish rolling prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.apk.outputs.sha }}
+        run: |
+          gh release delete dev-latest --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          gh release create dev-latest dist/* --repo "$GITHUB_REPOSITORY" \
+            --prerelease --target "$SHA" --title "Vextera dev build" \
+            --notes "Built from dev at ${SHA::7} (run ${{ github.run_number }})."

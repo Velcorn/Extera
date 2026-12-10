@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Applies the vextera fork branding to a checkout before building, so the
+# sources stay identical to upstream and merges stay conflict free.
+# Vextera installs next to Extera: own app id, data folder and keyring entry.
+set -euo pipefail
+
+cd "$(dirname "$0")/../.."
+
+APP_ID="de.devfin.vextera"
+APP_NAME="Vextera"
+BINARY_NAME="vextera"
+
+replace() {
+  local file="$1" from="$2" to="$3"
+  if ! grep -qF -- "$from" "$file"; then
+    grep -qF -- "$to" "$file" && return 0
+    echo "rebrand: '$from' not found in $file (upstream changed?)" >&2
+    exit 1
+  fi
+  FROM="$from" TO="$to" perl -pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/g' "$file"
+}
+
+replace android/app/build.gradle.kts \
+  'applicationId = "xyz.extera.next"' "applicationId = \"$APP_ID\""
+replace android/app/src/main/AndroidManifest.xml \
+  'android:label="Extera Next"' "android:label=\"$APP_NAME\""
+
+replace linux/CMakeLists.txt \
+  'set(BINARY_NAME "extera_next")' "set(BINARY_NAME \"$BINARY_NAME\")"
+replace linux/CMakeLists.txt \
+  'set(APPLICATION_ID "xyz.extera.next")' "set(APPLICATION_ID \"$APP_ID\")"
+replace linux/my_application.cc '"Extera Next"' "\"$APP_NAME\""
+
+echo "rebrand: applied $APP_NAME ($APP_ID)"

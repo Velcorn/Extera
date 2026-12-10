@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Vextera
+Comment=Matrix client, fork of Extera
+Exec=vextera
+Icon=de.devfin.vextera
+Terminal=false
+Categories=Network;Chat;InstantMessaging;
+StartupNotify=true
