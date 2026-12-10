@@ -33,10 +33,11 @@ replace linux/my_application.cc '"Extera Next"' "\"$APP_NAME\""
 
 res=android/app/src/main/res
 cp branding/android/drawable/ic_launcher_foreground.xml \
-  branding/android/drawable/ic_launcher_monochrome.xml "$res/drawable/"
+  branding/android/drawable/ic_launcher_monochrome.xml \
+  branding/android/drawable/ic_launcher_minimal_foreground.xml "$res/drawable/"
 for density in "$res"/mipmap-*dpi; do
   cp branding/android/ic_launcher.png "$density/ic_launcher.png"
 done
-replace "$res/values/ic_launcher_background.xml" '#FFFFFF' '#00000000'
+replace "$res/values/ic_launcher_background.xml" '#FFFFFF' '#282A36'
 
 echo "rebrand: applied $APP_NAME ($APP_ID)"
