@@ -126,6 +126,8 @@ class ChatListLegacyHeader extends StatelessWidget
                               maxLines: 2,
                             ),
                           )
+                  : controller.bottomNavigationActions
+                  ? null
                   : SizedBox(width: 0, child: ClientChooserButton(controller)),
             ),
           );

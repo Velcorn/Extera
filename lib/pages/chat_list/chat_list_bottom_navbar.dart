@@ -1,12 +1,16 @@
 import 'dart:ui';
 
 import 'package:badges/badges.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
 import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/config/themes.dart';
+import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/pages/chat_list/chat_list.dart';
+import 'package:extera_next/pages/chat_list/client_chooser_button.dart';
+import 'package:extera_next/pages/chat_list/own_avatar.dart';
 import 'package:extera_next/widgets/unread_rooms_badge.dart';
 import '../../widgets/matrix.dart';
 
@@ -54,6 +58,7 @@ class _ChatListBottomNavbarState extends State<ChatListBottomNavbar> {
       if (AppSettings.separateChatTypes.value) ActiveFilter.groups,
       ActiveFilter.unread,
       if (spaceDelegateCandidates.isNotEmpty &&
+          !_c.bottomNavigationActions &&
           !_c.widget.displayNavigationRail &&
           !AppSettings.displayNavigationRail.value &&
           !FluffyThemes.isColumnMode(context))
@@ -73,67 +78,87 @@ class _ChatListBottomNavbarState extends State<ChatListBottomNavbar> {
     final child = Padding(
       padding: const EdgeInsets.all(4),
       child: Row(
-        children: filters.map((filter) {
-          final isActive = _c.activeFilter == filter;
+        children: [
+          ...filters.map((filter) {
+            final isActive = _c.activeFilter == filter;
 
-          final backgroundColor = isActive
-              ? theme.colorScheme.surfaceContainerHighest
-              : Colors.transparent;
+            final backgroundColor = isActive
+                ? theme.colorScheme.surfaceContainerHighest
+                : Colors.transparent;
 
-          final foregroundColor = isActive
-              ? theme.colorScheme.onSecondaryContainer
-              : theme.colorScheme.onSurfaceVariant;
+            final foregroundColor = isActive
+                ? theme.colorScheme.onSecondaryContainer
+                : theme.colorScheme.onSurfaceVariant;
 
-          return Expanded(
-            key: ValueKey(filter),
-            child: Padding(
-              padding: const .all(8),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeInOut,
-                clipBehavior: Clip.hardEdge,
-                decoration: BoxDecoration(
-                  color: backgroundColor,
-                  borderRadius: BorderRadius.circular(124),
-                ),
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(
-                    onTap: () => _c.setActiveFilter(filter),
+            return Expanded(
+              key: ValueKey(filter),
+              child: Padding(
+                padding: const .all(8),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeInOut,
+                  clipBehavior: Clip.hardEdge,
+                  decoration: BoxDecoration(
+                    color: backgroundColor,
                     borderRadius: BorderRadius.circular(124),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 8,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (isActive)
-                            Icon(
-                              filter.toIconData(false),
-                              size: 20,
-                              color: foregroundColor,
-                            )
-                          else
-                            UnreadRoomsBadge(
-                              filter: filterLambdas[filter]!,
-                              badgePosition: BadgePosition.topEnd(),
-                              child: Icon(
-                                filter.toIconData(true),
+                  ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      onTap: () => _c.setActiveFilter(filter),
+                      borderRadius: BorderRadius.circular(124),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 8,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (isActive)
+                              Icon(
+                                filter.toIconData(false),
                                 size: 20,
                                 color: foregroundColor,
+                              )
+                            else
+                              UnreadRoomsBadge(
+                                filter: filterLambdas[filter]!,
+                                badgePosition: BadgePosition.topEnd(),
+                                child: Icon(
+                                  filter.toIconData(true),
+                                  size: 20,
+                                  color: foregroundColor,
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
+            );
+          }),
+          if (_c.bottomNavigationActions) ...[
+            _NavbarActionItem(
+              tooltip: L10n.of(context).search,
+              onTap: (_) => _c.startSearchFromNavigation(),
+              child: Icon(
+                Icons.search_outlined,
+                size: 20,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-          );
-        }).toList(),
+            _NavbarActionItem(
+              tooltip: L10n.of(context).settings,
+              onTap: (context) => context.go('/rooms/settings'),
+              onLongPress: (context) =>
+                  ClientChooserButton(_c).showAccountMenu(context),
+              child: const OwnAvatar(size: 22),
+            ),
+          ],
+        ],
       ),
     );
 
@@ -161,6 +186,47 @@ class _ChatListBottomNavbarState extends State<ChatListBottomNavbar> {
         ),
         widget.fab ?? const SizedBox.shrink(),
       ],
+    );
+  }
+}
+
+class _NavbarActionItem extends StatelessWidget {
+  final String tooltip;
+  final void Function(BuildContext context) onTap;
+  final void Function(BuildContext context)? onLongPress;
+  final Widget child;
+
+  const _NavbarActionItem({
+    required this.tooltip,
+    required this.onTap,
+    required this.child,
+    this.onLongPress,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final onLongPress = this.onLongPress;
+    return Expanded(
+      child: Padding(
+        padding: const .all(8),
+        child: Tooltip(
+          message: tooltip,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: () => onTap(context),
+              onLongPress: onLongPress == null
+                  ? null
+                  : () => onLongPress(context),
+              borderRadius: BorderRadius.circular(124),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                child: Center(child: child),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

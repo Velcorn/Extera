@@ -204,6 +204,30 @@ class ClientChooserButton extends StatelessWidget {
     );
   }
 
+  /// Opens the account menu anchored to the widget of [context], e.g. on long
+  /// press of the settings item in the bottom navigation bar.
+  Future<void> showAccountMenu(BuildContext context) async {
+    final box = context.findRenderObject() as RenderBox?;
+    final overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox?;
+    if (box == null || overlay == null) return;
+
+    final position = RelativeRect.fromRect(
+      Rect.fromPoints(
+        box.localToGlobal(Offset.zero, ancestor: overlay),
+        box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlay),
+      ),
+      Offset.zero & overlay.size,
+    );
+    final selected = await showMenu<Object>(
+      context: context,
+      position: position,
+      items: _bundleMenuItems(context),
+    );
+    if (selected == null || !context.mounted) return;
+    _clientSelected(selected, context);
+  }
+
   void _clientSelected(Object object, BuildContext context) async {
     if (object is Client) {
       controller.setActiveClient(object);

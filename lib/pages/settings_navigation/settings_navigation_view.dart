@@ -61,6 +61,12 @@ class SettingsNavigationView extends StatelessWidget {
                       ),
                       const ListDivider(),
                       SettingsSwitchListTile.adaptive(
+                        title: L10n.of(context).bottomNavigationActions,
+                        subtitle: L10n.of(context).bottomNavigationActionsDesc,
+                        setting: AppSettings.bottomNavigationActions,
+                      ),
+                      const ListDivider(),
+                      SettingsSwitchListTile.adaptive(
                         title: L10n.of(context).enableAppBarCenterTitle,
                         setting: AppSettings.enableAppBarCenterTitle,
                       ),
