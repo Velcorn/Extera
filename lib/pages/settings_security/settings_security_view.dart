@@ -15,6 +15,7 @@ import 'package:extera_next/widgets/layouts/max_width_body.dart';
 import 'package:extera_next/widgets/list_divider.dart';
 import 'package:extera_next/widgets/matrix.dart';
 import 'package:extera_next/widgets/settings_switch_list_tile.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 import 'settings_security.dart';
 
 class SettingsSecurityView extends StatelessWidget {
@@ -317,10 +318,9 @@ class SettingsSecurityView extends StatelessWidget {
                                 publicMasterKey.beautified,
                                 style: TextStyle(
                                   fontFamily: AppSettings.monospaceFont.value,
-                                  fontFamilyFallback: AppSettings
-                                      .monospaceFallbackFonts
-                                      .value
-                                      .split(','),
+                                  fontFamilyFallback: FontFallback.of(
+                                    AppSettings.monospaceFallbackFonts.value,
+                                  ),
                                 ),
                               ),
                             ),
@@ -335,10 +335,9 @@ class SettingsSecurityView extends StatelessWidget {
                               ).client.fingerprintKey.beautified,
                               style: TextStyle(
                                 fontFamily: AppSettings.monospaceFont.value,
-                                fontFamilyFallback: AppSettings
-                                    .monospaceFallbackFonts
-                                    .value
-                                    .split(','),
+                                fontFamilyFallback: FontFallback.of(
+                                  AppSettings.monospaceFallbackFonts.value,
+                                ),
                               ),
                             ),
                           ),

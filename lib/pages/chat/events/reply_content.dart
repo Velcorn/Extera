@@ -5,6 +5,7 @@ import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:extera_next/utils/matrix_sdk_extensions/msc4584_soft_ignore.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 
 class ReplyContent extends StatelessWidget {
   final Event replyEvent;
@@ -57,12 +58,10 @@ class ReplyContent extends StatelessWidget {
                 ? 'SystemFont'
                 : AppSettings.chatFont.value
           : null,
-      fontFamilyFallback: AppSettings.twemojiFont.value
-          ? [
-              'Twemoji Mozilla',
-              ...AppSettings.chatFallbackFonts.value.split(','),
-            ]
-          : AppSettings.chatFallbackFonts.value.split(','),
+      fontFamilyFallback: FontFallback.of(
+        AppSettings.chatFallbackFonts.value,
+        twemoji: AppSettings.twemojiFont.value,
+      ),
     );
 
     return Row(

@@ -14,6 +14,7 @@ import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/widgets/avatar.dart';
 import 'package:extera_next/widgets/mxc_image.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 import '../../../utils/url_launcher.dart';
 
 class HtmlMessage extends StatefulWidget {
@@ -149,9 +150,10 @@ class _HtmlMessageState extends State<HtmlMessage> {
               ? 'SystemFont'
               : AppSettings.chatFont.value
         : null,
-    fontFamilyFallback: AppSettings.twemojiFont.value
-        ? ['Twemoji Mozilla', ...AppSettings.chatFallbackFonts.value.split(',')]
-        : AppSettings.chatFallbackFonts.value.split(','),
+    fontFamilyFallback: FontFallback.of(
+      AppSettings.chatFallbackFonts.value,
+      twemoji: AppSettings.twemojiFont.value,
+    ),
   );
 
   // to fix issue 7
@@ -376,14 +378,10 @@ class _HtmlMessageState extends State<HtmlMessage> {
                 text: node.text,
                 style: TextStyle(
                   fontFamily: AppSettings.monospaceFont.value,
-                  fontFamilyFallback: AppSettings.twemojiFont.value
-                      ? [
-                          'Twemoji Mozilla',
-                          ...AppSettings.monospaceFallbackFonts.value.split(
-                            ',',
-                          ),
-                        ]
-                      : AppSettings.monospaceFallbackFonts.value.split(','),
+                  fontFamilyFallback: FontFallback.of(
+                    AppSettings.monospaceFallbackFonts.value,
+                    twemoji: AppSettings.twemojiFont.value,
+                  ),
                 ),
               )
             : WidgetSpan(
@@ -404,14 +402,10 @@ class _HtmlMessageState extends State<HtmlMessage> {
                   padding: EdgeInsets.symmetric(horizontal: 8, vertical: 0),
                   textStyle: TextStyle(
                     fontFamily: AppSettings.monospaceFont.value,
-                    fontFamilyFallback: AppSettings.twemojiFont.value
-                        ? [
-                            'Twemoji Mozilla',
-                            ...AppSettings.monospaceFallbackFonts.value.split(
-                              ',',
-                            ),
-                          ]
-                        : AppSettings.monospaceFallbackFonts.value.split(','),
+                    fontFamilyFallback: FontFallback.of(
+                      AppSettings.monospaceFallbackFonts.value,
+                      twemoji: AppSettings.twemojiFont.value,
+                    ),
                   ),
                 ),
               );
@@ -766,12 +760,10 @@ class MatrixPill extends StatelessWidget {
                           ? 'SystemFont'
                           : AppSettings.chatFont.value
                     : null,
-                fontFamilyFallback: AppSettings.twemojiFont.value
-                    ? [
-                        'Twemoji Mozilla',
-                        ...AppSettings.chatFallbackFonts.value.split(','),
-                      ]
-                    : AppSettings.chatFallbackFonts.value.split(','),
+                fontFamilyFallback: FontFallback.of(
+                  AppSettings.chatFallbackFonts.value,
+                  twemoji: AppSettings.twemojiFont.value,
+                ),
               ),
               children: [
                 TextSpan(
@@ -788,12 +780,10 @@ class MatrixPill extends StatelessWidget {
                               ? 'SystemFont'
                               : AppSettings.chatFont.value
                         : null,
-                    fontFamilyFallback: AppSettings.twemojiFont.value
-                        ? [
-                            'Twemoji Mozilla',
-                            ...AppSettings.chatFallbackFonts.value.split(','),
-                          ]
-                        : AppSettings.chatFallbackFonts.value.split(','),
+                    fontFamilyFallback: FontFallback.of(
+                      AppSettings.chatFallbackFonts.value,
+                      twemoji: AppSettings.twemojiFont.value,
+                    ),
                   ),
                 ),
                 if (withEventLink)
@@ -845,12 +835,10 @@ class LatexSpan extends StatelessWidget {
                     ? 'SystemFont'
                     : AppSettings.chatFont.value
               : null,
-          fontFamilyFallback: AppSettings.twemojiFont.value
-              ? [
-                  'Twemoji Mozilla',
-                  ...AppSettings.chatFallbackFonts.value.split(','),
-                ]
-              : AppSettings.chatFallbackFonts.value.split(','),
+          fontFamilyFallback: FontFallback.of(
+            AppSettings.chatFallbackFonts.value,
+            twemoji: AppSettings.twemojiFont.value,
+          ),
         ),
       ),
       onErrorFallback: (text) {

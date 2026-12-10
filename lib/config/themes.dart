@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:extera_next/config/app_settings.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 import 'app_config.dart';
 
 abstract class FluffyThemes {
@@ -91,11 +92,10 @@ abstract class FluffyThemes {
           : AppSettings.uiFont.value.isEmpty
           ? null
           : AppSettings.uiFont.value,
-      fontFamilyFallback: twemoji == true
-          ? ['Twemoji Mozilla', ...AppSettings.fallbackFonts.value.split(',')]
-          : AppSettings.fallbackFonts.value.isEmpty
-          ? null
-          : AppSettings.fallbackFonts.value.split(','),
+      fontFamilyFallback: FontFallback.of(
+        AppSettings.fallbackFonts.value,
+        twemoji: twemoji == true,
+      ),
       dividerColor: dividerColor,
       popupMenuTheme: PopupMenuThemeData(
         shape: RoundedRectangleBorder(

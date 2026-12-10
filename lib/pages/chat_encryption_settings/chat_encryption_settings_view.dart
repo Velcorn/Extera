@@ -18,6 +18,7 @@ import 'package:extera_next/utils/beautify_string_extension.dart';
 import 'package:extera_next/utils/date_time_extension.dart';
 import 'package:extera_next/widgets/layouts/max_width_body.dart';
 import 'package:extera_next/widgets/list_divider.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 
 class ChatEncryptionSettingsView extends StatefulWidget {
   final ChatEncryptionSettingsController controller;
@@ -303,10 +304,11 @@ class _ChatEncryptionSettingsViewState
                                                                   .monospaceFont
                                                                   .value,
                                                           fontFamilyFallback:
-                                                              AppSettings
-                                                                  .monospaceFallbackFonts
-                                                                  .value
-                                                                  .split(','),
+                                                              FontFallback.of(
+                                                                AppSettings
+                                                                    .monospaceFallbackFonts
+                                                                    .value,
+                                                              ),
                                                         ),
                                                       ),
                                                       leading: CircleAvatar(

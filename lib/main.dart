@@ -14,6 +14,7 @@ import 'package:timezone/data/latest.dart' as tz;
 
 import 'package:extera_next/config/app_config.dart';
 import 'package:extera_next/utils/client_manager.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 import 'package:extera_next/utils/notification_background_handler.dart';
 import 'package:extera_next/utils/platform_infos.dart';
 import 'package:extera_next/widgets/error_widget.dart';
@@ -57,6 +58,7 @@ void main() async {
 
   Logs().nativeColors = !PlatformInfos.isIOS;
   final store = await AppSettings.init();
+  await FontFallback.init();
   final clients = await ClientManager.getClients(store: store);
 
   // If the app starts in detached mode, we assume that it is in

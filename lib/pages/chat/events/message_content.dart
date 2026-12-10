@@ -21,6 +21,7 @@ import 'package:extera_next/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:extera_next/utils/poll_events.dart';
 import 'package:extera_next/widgets/avatar.dart';
 import 'package:extera_next/widgets/matrix.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 import '../../../utils/platform_infos.dart';
 import '../../../utils/url_launcher.dart';
 import 'audio_player.dart';
@@ -333,12 +334,10 @@ class MessageContent extends StatelessWidget {
                               ? 'SystemFont'
                               : AppSettings.chatFont.value
                         : null,
-                    fontFamilyFallback: AppSettings.twemojiFont.value
-                        ? [
-                            'Twemoji Mozilla',
-                            ...AppSettings.chatFallbackFonts.value.split(','),
-                          ]
-                        : AppSettings.chatFallbackFonts.value.split(','),
+                    fontFamilyFallback: FontFallback.of(
+                      AppSettings.chatFallbackFonts.value,
+                      twemoji: AppSettings.twemojiFont.value,
+                    ),
                   ),
                   onOpen: (url) => UrlLauncher(context, url.url).launchUrl(),
                   onCopy: () {
@@ -425,12 +424,10 @@ class MessageContent extends StatelessWidget {
                         ? 'SystemFont'
                         : AppSettings.chatFont.value
                   : null,
-              fontFamilyFallback: AppSettings.twemojiFont.value
-                  ? [
-                      'Twemoji Mozilla',
-                      ...AppSettings.chatFallbackFonts.value.split(','),
-                    ]
-                  : AppSettings.chatFallbackFonts.value.split(','),
+              fontFamilyFallback: FontFallback.of(
+                AppSettings.chatFallbackFonts.value,
+                twemoji: AppSettings.twemojiFont.value,
+              ),
             );
             final messageLinkStyle = TextStyle(
               color: linkColor,
@@ -443,12 +440,10 @@ class MessageContent extends StatelessWidget {
                         ? 'SystemFont'
                         : AppSettings.chatFont.value
                   : null,
-              fontFamilyFallback: AppSettings.twemojiFont.value
-                  ? [
-                      'Twemoji Mozilla',
-                      ...AppSettings.chatFallbackFonts.value.split(','),
-                    ]
-                  : AppSettings.chatFallbackFonts.value.split(','),
+              fontFamilyFallback: FontFallback.of(
+                AppSettings.chatFallbackFonts.value,
+                twemoji: AppSettings.twemojiFont.value,
+              ),
             );
             final spanChildren = <InlineSpan>[
               ...?buildTextSpanChildren(

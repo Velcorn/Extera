@@ -12,6 +12,7 @@ import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/utils/localized_exception_extension.dart';
 import 'package:extera_next/widgets/layouts/max_width_body.dart';
 import 'package:extera_next/widgets/list_divider.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 import '../../widgets/matrix.dart';
 import 'settings_homeserver.dart';
 
@@ -293,10 +294,9 @@ class SettingsHomeserverView extends StatelessWidget {
                                   style: TextStyle(
                                     color: theme.colorScheme.onSurface,
                                     fontFamily: AppSettings.monospaceFont.value,
-                                    fontFamilyFallback: AppSettings
-                                        .monospaceFallbackFonts
-                                        .value
-                                        .split(','),
+                                    fontFamilyFallback: FontFallback.of(
+                                      AppSettings.monospaceFallbackFonts.value,
+                                    ),
                                   ),
                                 ),
                               ),

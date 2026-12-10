@@ -11,6 +11,7 @@ import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/utils/markdown_context_builder.dart';
 import 'package:extera_next/utils/platform_infos.dart';
 import 'package:extera_next/widgets/mxc_image.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 import '../../widgets/avatar.dart';
 import '../../widgets/matrix.dart';
 import 'command_hints.dart';
@@ -255,8 +256,9 @@ class InputBar extends StatelessWidget {
             commandExample(command),
             style: TextStyle(
               fontFamily: AppSettings.monospaceFont.value,
-              fontFamilyFallback: AppSettings.monospaceFallbackFonts.value
-                  .split(','),
+              fontFamilyFallback: FontFallback.of(
+                AppSettings.monospaceFallbackFonts.value,
+              ),
             ),
           ),
           subtitle: Text(
