@@ -13,6 +13,7 @@ import 'package:matrix/matrix.dart';
 import 'package:extera_next/config/app_config.dart';
 import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
+import 'package:extera_next/utils/bridged_sender.dart';
 import 'package:extera_next/utils/client_download_content_extension.dart';
 import 'package:extera_next/utils/client_manager.dart';
 import 'package:extera_next/utils/matrix_sdk_extensions/matrix_locals.dart';
@@ -213,6 +214,13 @@ class PushHelper {
       }
 
       if (!client.pushruleEvaluator.match(event).notify) {
+        return;
+      }
+
+      // the setting may have changed in another isolate since startup
+      await AppSettings.store.reload();
+      if (event.isMutedBridgedNotification) {
+        Logs().v('Push message is from a bridged sender. Do not display.');
         return;
       }
 

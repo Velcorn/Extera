@@ -140,6 +140,10 @@ enum AppSettings<T> {
     true,
   ),
   ringtone<String>('xyz.extera.next.ringtone', 'system'),
+  muteBridgedNotifications<bool>(
+    'xyz.extera.next.muteBridgedNotifications',
+    false,
+  ),
   richPresenceEnabled<bool>('xyz.extera.next.richPresenceEnabled', false),
   richPresenceDefaultAllow<bool>(
     'xyz.extera.next.richPresenceDefaultAllow',

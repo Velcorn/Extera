@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
 import 'package:extera_next/config/app_config.dart';
+import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/config/themes.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/pages/settings_notifications/push_rule_extensions.dart';
 import 'package:extera_next/widgets/layouts/max_width_body.dart';
 import 'package:extera_next/widgets/list_divider.dart';
+import 'package:extera_next/widgets/settings_switch_list_tile.dart';
 import '../../utils/localized_exception_extension.dart';
 import '../../widgets/matrix.dart';
 import 'settings_notifications.dart';
@@ -52,6 +54,19 @@ class SettingsNotificationsView extends StatelessWidget {
               padding: const .all(8),
               child: Column(
                 children: [
+                  Material(
+                    borderRadius: borderRadius,
+                    clipBehavior: .hardEdge,
+                    color: theme.colorScheme.surfaceContainerHigh,
+                    child: SettingsSwitchListTile.adaptive(
+                      setting: AppSettings.muteBridgedNotifications,
+                      title: L10n.of(context).muteBridgedNotifications,
+                      subtitle: L10n.of(
+                        context,
+                      ).muteBridgedNotificationsDescription,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   if (pushRules != null)
                     Material(
                       borderRadius: borderRadius,

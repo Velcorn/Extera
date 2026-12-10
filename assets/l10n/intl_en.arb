@@ -1536,6 +1536,8 @@
         "type": "String",
         "placeholders": {}
     },
+    "muteBridgedNotifications": "Mute bridged chats",
+    "muteBridgedNotificationsDescription": "Don't show notifications for messages from bridged users, e.g. Telegram or WhatsApp. Chats still show as unread.",
     "notificationsEnabledForThisAccount": "Notifications enabled for this account",
     "@notificationsEnabledForThisAccount": {
         "type": "String",

@@ -1535,6 +1535,8 @@
         "type": "String",
         "placeholders": {}
     },
+    "muteBridgedNotifications": "Отключить уведомления из мостов",
+    "muteBridgedNotificationsDescription": "Не показывать уведомления о сообщениях от пользователей из мостов, например Telegram или WhatsApp. Чаты по-прежнему отмечаются непрочитанными.",
     "notificationsEnabledForThisAccount": "Уведомления включены для этого аккаунта",
     "@notificationsEnabledForThisAccount": {
         "type": "String",

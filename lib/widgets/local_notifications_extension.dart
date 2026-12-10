@@ -10,6 +10,7 @@ import 'package:universal_html/html.dart' as html;
 
 import 'package:extera_next/config/app_config.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
+import 'package:extera_next/utils/bridged_sender.dart';
 import 'package:extera_next/utils/client_download_content_extension.dart';
 import 'package:extera_next/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:extera_next/utils/platform_infos.dart';
@@ -22,6 +23,7 @@ extension LocalNotificationsExtension on MatrixState {
     ..load();
 
   void showLocalNotification(Event event) async {
+    if (event.isMutedBridgedNotification) return;
     final roomId = event.room.id;
     if (activeRoomId == roomId) {
       if (kIsWeb && webHasFocus) return;
