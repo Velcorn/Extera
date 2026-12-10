@@ -1,0 +1,96 @@
+From cf24eac58cc817b267294e72fb08468b1d9cc5b1 Mon Sep 17 00:00:00 2001
+From: Velcorn <8927053+Velcorn@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 11:01:54 +0000
+Subject: [PATCH 2/2] fix(linux): verify keyring stores by reading them back
+
+A store can report success while the item afterwards reads back empty.
+Read the secret back after storing, retry once, and throw
+KeyringStoreNotPersisted if it still does not match.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ linux/include/Secret.hpp                      | 30 ++++++++++++++-----
+ ...lutter_secure_storage_linux_plugin_test.cc | 23 ++++++++++++++
+ 2 files changed, 45 insertions(+), 8 deletions(-)
+
+diff --git a/linux/include/Secret.hpp b/linux/include/Secret.hpp
+index 9f97fc8..23ba025 100644
+--- a/linux/include/Secret.hpp
++++ b/linux/include/Secret.hpp
+@@ -197,18 +197,32 @@ public:
+     return this->storeToKeyring(nlohmann::json::object());
+   }
+ 
++  // Stores the blob and reads it back: a store can report success while the
++  // item afterwards reads back empty, and every later read-modify-write would
++  // then drop all other keys. Retries once, then fails loudly.
+   bool storeToKeyring(nlohmann::json value) {
+     const std::string output = value.dump();
+-    g_autoptr(GError) err = nullptr;
+-    bool result = secret_password_storev_sync(
+-        &the_schema, m_attributes.getGHashTable(), nullptr, label.c_str(),
+-        output.c_str(), nullptr, &err);
++    for (int attempt = 0; attempt < 2; ++attempt) {
++      g_autoptr(GError) err = nullptr;
++      const bool result = secret_password_storev_sync(
++          &the_schema, m_attributes.getGHashTable(), nullptr, label.c_str(),
++          output.c_str(), nullptr, &err);
+ 
+-    if (err) {
+-      throw LibsecretError("secret_password_storev_sync", err);
++      if (err) {
++        throw LibsecretError("secret_password_storev_sync", err);
++      }
++      if (!result) {
++        return false;
++      }
++      if (readRawSecret() == output) {
++        return true;
++      }
++      g_warning("flutter_secure_storage: stored secret did not read back "
++                "(attempt %d, %zu bytes)",
++                attempt + 1, output.size());
+     }
+-
+-    return result;
++    throw LibsecretError("KeyringStoreNotPersisted",
++                         "Stored secret did not read back from the keyring");
+   }
+ 
+   // The raw secret of the item, or an empty string if there is none.
+diff --git a/linux/test/flutter_secure_storage_linux_plugin_test.cc b/linux/test/flutter_secure_storage_linux_plugin_test.cc
+index 154dfbb..a5e9946 100644
+--- a/linux/test/flutter_secure_storage_linux_plugin_test.cc
++++ b/linux/test/flutter_secure_storage_linux_plugin_test.cc
+@@ -330,5 +330,28 @@ TEST_F(SecretStorageTest, DeleteAllRecoversFromEmptyItem) {
+   EXPECT_EQ(storage_->getItem("key"), "value");
+ }
+ 
++// Several ~6 KB values, the size at which a multi-account app observed the
++// item reading back empty right after a successful store.
++TEST_F(SecretStorageTest, LargeValuesSurviveSequentialWrites) {
++  const std::string backup_a(6100, 'a');
++  const std::string backup_b(6300, 'b');
++
++  ASSERT_TRUE(storage_->addItem("database_password", "secret"));
++  ASSERT_TRUE(storage_->addItem("backup_a", backup_a.c_str()));
++  ASSERT_TRUE(storage_->addItem("backup_b", backup_b.c_str()));
++
++  EXPECT_EQ(storage_->getItem("database_password"), "secret");
++  EXPECT_EQ(storage_->getItem("backup_a"), backup_a);
++  EXPECT_EQ(storage_->getItem("backup_b"), backup_b);
++}
++
++TEST_F(SecretStorageTest, StoreReadsBackWhatWasStored) {
++  nlohmann::json value = {{"key", "value"}};
++
++  ASSERT_TRUE(storage_->storeToKeyring(value));
++
++  EXPECT_EQ(storage_->readRawSecret(), value.dump());
++}
++
+ }  // namespace test
+ }  // namespace flutter_secure_storage_linux
+-- 
+2.43.0
+

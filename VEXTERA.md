@@ -1,6 +1,11 @@
 # Vextera
 
-Personal fork of [Extera](https://src.extera.xyz/Extera/Extera). App id
+> **Vextera is a personal fork of Extera, made for my own use and (almost)
+> entirely vibecoded with AI assistance.** It is not affiliated with or
+> supported by the Extera project. Expect rough edges; use it at your own
+> risk. For the real thing, use [Extera](https://source.extera.xyz/Extera/Extera).
+
+Personal fork of [Extera](https://source.extera.xyz/Extera/Extera). App id
 `de.devfin.vextera`, so it installs next to Extera on Android and Linux with
 its own data folder and keyring entry.
 
@@ -36,6 +41,12 @@ The *Vextera builds* workflow publishes the rolling `dev-latest` prerelease:
 
 The branding is applied at build time by `scripts/vextera/rebrand.sh`, so the
 sources stay identical to upstream. Run it before building locally.
+
+## Patches for dependencies
+
+`patches/` holds fixes for third-party packages, prepared for upstream
+pull requests. They are not applied to the builds. See
+[patches/flutter_secure_storage_linux/README.md](patches/flutter_secure_storage_linux/README.md).
 
 ## Secrets
 
