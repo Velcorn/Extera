@@ -11,6 +11,10 @@ class ForegroundTaskManager {
   static final List<void Function(Object)> _taskCallbacks = [];
   static ForegroundTaskType? _currentTask;
 
+  static const _notificationIcon = NotificationIcon(
+    metaDataName: 'xyz.extera.next.NOTIFICATION_ICON',
+  );
+
   static Future<void> _stopFgTaskIfRunning() async {
     if (!PlatformInfos.isAndroid) return;
     if (await FlutterForegroundTask.isRunningService) {
@@ -43,6 +47,7 @@ class ForegroundTaskManager {
     await FlutterForegroundTask.startService(
       notificationTitle: l10n.sendingAttachment,
       notificationText: l10n.sendingAttachment,
+      notificationIcon: _notificationIcon,
       serviceTypes: [.dataSync],
       notificationButtons: [],
     );
@@ -63,6 +68,7 @@ class ForegroundTaskManager {
       notificationText: L10n.of(context).ongoingElementCallDetail(
         room?.getLocalizedDisplayname() ?? "Unnamed Room",
       ),
+      notificationIcon: _notificationIcon,
       serviceTypes: [.mediaProjection, .microphone, .camera],
       notificationButtons: [
         NotificationButton(id: 'mute', text: L10n.of(context).muteMic),

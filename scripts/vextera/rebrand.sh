@@ -61,6 +61,11 @@ cp branding/android/drawable/ic_launcher_foreground.xml \
 for density in "$res"/mipmap-*dpi; do
   cp branding/android/ic_launcher.png "$density/ic_launcher.png"
 done
+cp branding/android/drawable/notifications_icon.xml "$res/drawable-anydpi-v24/"
+for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+  cp "branding/android/notifications_icon/$density.png" \
+    "$res/drawable-$density/notifications_icon.png"
+done
 replace "$res/values/ic_launcher_background.xml" '#FFFFFF' '#282A36'
 
 echo "rebrand: applied $APP_NAME ($APP_ID)"

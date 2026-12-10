@@ -180,6 +180,11 @@
         <receiver android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
 
+        <!-- Small icon for flutter_foreground_task notifications, which default to the launcher icon -->
+        <meta-data
+            android:name="xyz.extera.next.NOTIFICATION_ICON"
+            android:resource="@drawable/notifications_icon" />
+
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
