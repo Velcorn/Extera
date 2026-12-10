@@ -50,11 +50,21 @@ class _ChatListHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.topPadding,
   });
 
-  @override
-  double get minExtent => _titleHeight + topPadding;
+  /// In bottom navigation mode the search bar is only shown while searching.
+  bool get _searchBarHidden =>
+      controller.bottomNavigationActions && !controller.isSearchMode;
 
   @override
-  double get maxExtent => _titleHeight + _searchBarHeight + topPadding;
+  double get minExtent =>
+      _titleHeight +
+      topPadding +
+      (controller.bottomNavigationActions && controller.isSearchMode
+          ? _searchBarHeight
+          : 0);
+
+  @override
+  double get maxExtent =>
+      _titleHeight + topPadding + (_searchBarHidden ? 0 : _searchBarHeight);
 
   @override
   bool shouldRebuild(covariant _ChatListHeaderDelegate oldDelegate) => true;
@@ -71,6 +81,8 @@ class _ChatListHeaderDelegate extends SliverPersistentHeaderDelegate {
     // 0.0 = fully collapsed, 1.0 = fully expanded
     final progress = controller.isSearchMode
         ? 1.0
+        : _searchBarHidden
+        ? 0.0
         : (1.0 - (shrinkOffset / _searchBarHeight)).clamp(0.0, 1.0);
 
     return Material(
@@ -109,7 +121,9 @@ class _ChatListHeaderDelegate extends SliverPersistentHeaderDelegate {
                         },
                       ),
                     const Spacer(),
-                    if (progress == 0.0 && !controller.isSearchMode)
+                    if (controller.bottomNavigationActions)
+                      _SyncStatusIndicator(client: client)
+                    else if (progress == 0.0 && !controller.isSearchMode)
                       IconButton(
                         onPressed: () {
                           controller.scrollController.animateTo(
@@ -122,7 +136,8 @@ class _ChatListHeaderDelegate extends SliverPersistentHeaderDelegate {
                         },
                         icon: const Icon(Icons.search),
                       ),
-                    ClientChooserButton(controller),
+                    if (!controller.bottomNavigationActions)
+                      ClientChooserButton(controller),
                   ],
                 ),
               ),
@@ -285,6 +300,48 @@ class _ChatListHeaderDelegate extends SliverPersistentHeaderDelegate {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Replaces the sync progress shown in the search bar hint when the search bar
+/// is hidden.
+class _SyncStatusIndicator extends StatelessWidget {
+  final Client client;
+
+  const _SyncStatusIndicator({required this.client});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return StreamBuilder(
+      stream: client.onSyncStatus.stream,
+      builder: (context, snapshot) {
+        final status =
+            client.onSyncStatus.value ??
+            const SyncStatusUpdate(SyncStatus.waitingForResponse);
+        final synced =
+            client.onSync.value != null &&
+            status.status != SyncStatus.error &&
+            client.prevBatch != null;
+        if (synced) return const SizedBox.shrink();
+        return Tooltip(
+          message: status.calcLocalizedString(context),
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                value: status.progress,
+                valueColor: status.error != null
+                    ? AlwaysStoppedAnimation<Color>(theme.colorScheme.error)
+                    : null,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

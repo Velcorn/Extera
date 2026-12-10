@@ -13,6 +13,7 @@ import 'package:matrix/matrix.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
 import 'package:extera_next/config/app_config.dart';
+import 'package:extera_next/config/themes.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/pages/chat_list/chat_list_view.dart';
 import 'package:extera_next/pages/chat_list/invite_dialog.dart';
@@ -209,21 +210,28 @@ class ChatListController extends State<ChatList>
     final client = Matrix.of(context).client;
 
     if (client.softIgnoredRooms.contains(room.id)) return false;
-    
+
     if (room.membership == .invite) {
-      final membershipEvent = room.getState(EventTypes.RoomMember, client.userID!);
-      if (client.softIgnoredUsers.contains(membershipEvent?.senderId)) return false;  
+      final membershipEvent = room.getState(
+        EventTypes.RoomMember,
+        client.userID!,
+      );
+      if (client.softIgnoredUsers.contains(membershipEvent?.senderId))
+        return false;
     }
-    
-    if (room.directChatMatrixID != null && client.softIgnoredUsers.contains(room.directChatMatrixID)) return false;
+
+    if (room.directChatMatrixID != null &&
+        client.softIgnoredUsers.contains(room.directChatMatrixID))
+      return false;
 
     return true;
   }
 
   List<Room> get filteredRooms {
-    _cachedFilteredRooms ??= Matrix.of(
-      context,
-    ).client.rooms.where(getRoomFilterByActiveFilter(activeFilter)).where(filterSoftIgnoredRooms).toList();
+    _cachedFilteredRooms ??= Matrix.of(context).client.rooms
+        .where(getRoomFilterByActiveFilter(activeFilter))
+        .where(filterSoftIgnoredRooms)
+        .toList();
     return _cachedFilteredRooms!;
   }
 
@@ -460,8 +468,9 @@ class ChatListController extends State<ChatList>
     if (files.isEmpty) return;
 
     final matrix = Matrix.of(context);
-    final loggedInClients =
-        matrix.widget.clients.where((client) => client.isLogged()).toList();
+    final loggedInClients = matrix.widget.clients
+        .where((client) => client.isLogged())
+        .toList();
 
     if (loggedInClients.length > 1) {
       final selectedClient = await showAccountChooserDialog(
@@ -1090,6 +1099,17 @@ class ChatListController extends State<ChatList>
         ),
       );
     }
+  }
+
+  /// Whether search and settings live in the bottom navigation bar instead of
+  /// the app bar. Only used in single column mode.
+  bool get bottomNavigationActions =>
+      AppSettings.bottomNavigationActions.value &&
+      !FluffyThemes.isColumnMode(context);
+
+  void startSearchFromNavigation() {
+    if (scrollController.hasClients) scrollController.jumpTo(0);
+    startSearch();
   }
 
   void setActiveFilter(ActiveFilter filter, [String? tag]) {

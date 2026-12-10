@@ -1,10 +1,14 @@
 import 'package:badges/badges.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
 import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/config/themes.dart';
+import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/pages/chat_list/chat_list.dart';
+import 'package:extera_next/pages/chat_list/client_chooser_button.dart';
+import 'package:extera_next/pages/chat_list/own_avatar.dart';
 import 'package:extera_next/widgets/unread_rooms_badge.dart';
 import '../../widgets/matrix.dart';
 
@@ -51,6 +55,7 @@ class _ChatListLegacyBottomNavbarState
       if (AppSettings.separateChatTypes.value) ActiveFilter.groups,
       ActiveFilter.unread,
       if (spaceDelegateCandidates.isNotEmpty &&
+          !_c.bottomNavigationActions &&
           !_c.widget.displayNavigationRail &&
           !AppSettings.displayNavigationRail.value &&
           !FluffyThemes.isColumnMode(context))
@@ -69,24 +74,50 @@ class _ChatListLegacyBottomNavbarState
 
     return NavigationBar(
       height: 64,
-      onDestinationSelected: (filterIndex) {
+      onDestinationSelected: (index) {
+        if (index == filters.length) {
+          _c.startSearchFromNavigation();
+          return;
+        }
+        if (index == filters.length + 1) {
+          context.go('/rooms/settings');
+          return;
+        }
         setState(() {
-          _c.setActiveFilter(filters[filterIndex]);
+          _c.setActiveFilter(filters[index]);
         });
       },
       selectedIndex: filters.indexOf(_c.activeFilter),
-      destinations: filters.map((filter) {
-        return NavigationDestination(
-          selectedIcon: Icon(filter.toIconData(false)),
-          icon: UnreadRoomsBadge(
-            filter: filterLambdas[filter]!,
-            badgePosition: BadgePosition.topEnd(),
-            child: Icon(filter.toIconData(true)),
+      destinations: [
+        ...filters.map((filter) {
+          return NavigationDestination(
+            selectedIcon: Icon(filter.toIconData(false)),
+            icon: UnreadRoomsBadge(
+              filter: filterLambdas[filter]!,
+              badgePosition: BadgePosition.topEnd(),
+              child: Icon(filter.toIconData(true)),
+            ),
+            label: filter.toLocalizedString(context),
+            key: ValueKey(filter.name),
+          );
+        }),
+        if (_c.bottomNavigationActions) ...[
+          NavigationDestination(
+            icon: const Icon(Icons.search_outlined),
+            label: L10n.of(context).search,
           ),
-          label: filter.toLocalizedString(context),
-          key: ValueKey(filter.name),
-        );
-      }).toList(),
+          NavigationDestination(
+            icon: Builder(
+              builder: (context) => GestureDetector(
+                onLongPress: () =>
+                    ClientChooserButton(_c).showAccountMenu(context),
+                child: const OwnAvatar(size: 24),
+              ),
+            ),
+            label: L10n.of(context).settings,
+          ),
+        ],
+      ],
     );
   }
 }

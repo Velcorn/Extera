@@ -4369,5 +4369,7 @@
     "richPresenceApps": "Приложения с доступом",
     "richPresenceNoApps": "Приложения ещё не подключались",
     "richPresenceServerPort": "Ожидание приложений на порту {port}",
-    "hiddenMessage": "Сообщение скрыто"
+    "hiddenMessage": "Сообщение скрыто",
+    "bottomNavigationActions": "Поиск и настройки в нижней панели",
+    "bottomNavigationActionsDesc": "Перенести поиск и аватар из верхней панели в нижнюю навигацию и скрыть вкладку пространств. Долгое нажатие на аватар открывает меню аккаунтов."
 }

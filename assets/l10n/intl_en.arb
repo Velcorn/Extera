@@ -4305,5 +4305,9 @@
         }
     },
     "hiddenMessage": "Hidden message",
-    "@hiddenMessage": {}
+    "@hiddenMessage": {},
+    "bottomNavigationActions": "Search and settings in bottom bar",
+    "@bottomNavigationActions": {},
+    "bottomNavigationActionsDesc": "Move search and your avatar from the top bar into the bottom navigation and hide the spaces tab. Long press the avatar for the account menu.",
+    "@bottomNavigationActionsDesc": {}
 }

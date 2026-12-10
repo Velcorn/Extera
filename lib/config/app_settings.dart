@@ -92,6 +92,7 @@ enum AppSettings<T> {
   messageTranslation<bool>('xyz.extera.messageTranslation', true),
   useLegacyChatListAppBar<bool>('xyz.extera.legacyAppBar', false),
   useLegacyNavBar<bool>('xyz.extera.legacyNavBar', false),
+  bottomNavigationActions<bool>('xyz.extera.bottomNavigationActions', true),
   showSpaceRoomsInGlobalList<bool>(
     'xyz.extera.showSpaceRoomsInGlobalList',
     true,
