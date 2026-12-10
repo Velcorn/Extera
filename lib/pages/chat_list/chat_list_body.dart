@@ -94,7 +94,7 @@ class ChatListViewBody extends StatelessWidget {
             child: CustomScrollView(
               controller: controller.scrollController,
               slivers: [
-                if (AppSettings.useLegacyChatListAppBar.value)
+                if (controller.useLegacyAppBar)
                   ChatListLegacyHeader(controller: controller)
                 else
                   ChatListHeader(controller: controller),

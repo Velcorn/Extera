@@ -23,9 +23,9 @@ import 'package:extera_next/utils/localized_exception_extension.dart';
 import 'package:extera_next/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:extera_next/utils/platform_infos.dart';
 import 'package:extera_next/utils/privacy_options.dart';
+import 'package:extera_next/utils/set_own_status.dart';
 import 'package:extera_next/utils/show_scaffold_dialog.dart';
 import 'package:extera_next/utils/show_update_snackbar.dart';
-import 'package:extera_next/widgets/adaptive_dialogs/set_status_dialog.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_account_chooser_dialog.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_modal_action_popup.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
@@ -1062,26 +1062,7 @@ class ChatListController extends State<ChatList>
     }
   }
 
-  void setStatus() async {
-    final client = Matrix.of(context).client;
-    final currentPresence = await client.fetchCurrentPresence(client.userID!);
-    final input = await showStatusInputDialog(
-      useRootNavigator: false,
-      context: context,
-      initialText: currentPresence.statusMsg,
-      initialPresence: currentPresence.presence,
-    );
-    if (input == null) return;
-    if (!mounted) return;
-    await showFutureLoadingSnackbar(
-      context: context,
-      future: () async {
-        client.syncPresence = input.$1;
-        AppSettings.presenceStatus.setItem(input.$1.name);
-        await client.setPresence(client.userID!, input.$1, statusMsg: input.$2);
-      },
-    );
-  }
+  void setStatus() => setOwnStatus(context);
 
   bool waitForFirstSync = false;
 
@@ -1146,8 +1127,11 @@ class ChatListController extends State<ChatList>
 
   /// With bottom navigation actions the modern app bar has room for a
   /// "new chat" button, which replaces the floating action button.
-  bool get newChatInAppBar =>
-      bottomNavigationActions && !AppSettings.useLegacyChatListAppBar.value;
+  bool get newChatInAppBar => bottomNavigationActions;
+
+  /// The legacy app bar has no room for the bottom navigation actions layout.
+  bool get useLegacyAppBar =>
+      AppSettings.useLegacyChatListAppBar.value && !bottomNavigationActions;
 
   Future<void> markAllAsRead() async {
     final rooms = Matrix.of(

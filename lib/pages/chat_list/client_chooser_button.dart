@@ -15,7 +15,10 @@ class ClientChooserButton extends StatelessWidget {
 
   const ClientChooserButton(this.controller, {super.key});
 
-  List<PopupMenuEntry<Object>> _bundleMenuItems(BuildContext context) {
+  List<PopupMenuEntry<Object>> _bundleMenuItems(
+    BuildContext context, {
+    bool accountsOnly = false,
+  }) {
     final matrix = Matrix.of(context);
     final bundles = matrix.accountBundles.keys.toList()
       ..sort(
@@ -26,77 +29,79 @@ class ClientChooserButton extends StatelessWidget {
             : 1,
       );
     return <PopupMenuEntry<Object>>[
-      PopupMenuItem(
-        value: SettingsAction.newGroup,
-        child: Row(
-          children: [
-            const Icon(Icons.group_add_outlined),
-            const SizedBox(width: 18),
-            Text(L10n.of(context).createGroup),
-          ],
+      if (!accountsOnly) ...[
+        PopupMenuItem(
+          value: SettingsAction.newGroup,
+          child: Row(
+            children: [
+              const Icon(Icons.group_add_outlined),
+              const SizedBox(width: 18),
+              Text(L10n.of(context).createGroup),
+            ],
+          ),
         ),
-      ),
-      PopupMenuItem(
-        value: SettingsAction.setStatus,
-        child: Row(
-          children: [
-            const Icon(Icons.edit_outlined),
-            const SizedBox(width: 18),
-            Text(L10n.of(context).setStatus),
-          ],
+        PopupMenuItem(
+          value: SettingsAction.setStatus,
+          child: Row(
+            children: [
+              const Icon(Icons.edit_outlined),
+              const SizedBox(width: 18),
+              Text(L10n.of(context).setStatus),
+            ],
+          ),
         ),
-      ),
-      PopupMenuItem(
-        value: SettingsAction.invite,
-        child: Row(
-          children: [
-            Icon(Icons.adaptive.share_outlined),
-            const SizedBox(width: 18),
-            Text(L10n.of(context).inviteContact),
-          ],
+        PopupMenuItem(
+          value: SettingsAction.invite,
+          child: Row(
+            children: [
+              Icon(Icons.adaptive.share_outlined),
+              const SizedBox(width: 18),
+              Text(L10n.of(context).inviteContact),
+            ],
+          ),
         ),
-      ),
-      PopupMenuItem(
-        value: SettingsAction.downloads,
-        child: Row(
-          children: [
-            const Icon(Icons.download_outlined),
-            const SizedBox(width: 18),
-            Text(L10n.of(context).downloads),
-          ],
+        PopupMenuItem(
+          value: SettingsAction.downloads,
+          child: Row(
+            children: [
+              const Icon(Icons.download_outlined),
+              const SizedBox(width: 18),
+              Text(L10n.of(context).downloads),
+            ],
+          ),
         ),
-      ),
-      PopupMenuItem(
-        value: SettingsAction.archive,
-        child: Row(
-          children: [
-            const Icon(Icons.archive_outlined),
-            const SizedBox(width: 18),
-            Text(L10n.of(context).archive),
-          ],
+        PopupMenuItem(
+          value: SettingsAction.archive,
+          child: Row(
+            children: [
+              const Icon(Icons.archive_outlined),
+              const SizedBox(width: 18),
+              Text(L10n.of(context).archive),
+            ],
+          ),
         ),
-      ),
-      PopupMenuItem(
-        value: SettingsAction.notifications,
-        child: Row(
-          children: [
-            const Icon(Icons.notifications_outlined),
-            const SizedBox(width: 18),
-            Text(L10n.of(context).notifications),
-          ],
+        PopupMenuItem(
+          value: SettingsAction.notifications,
+          child: Row(
+            children: [
+              const Icon(Icons.notifications_outlined),
+              const SizedBox(width: 18),
+              Text(L10n.of(context).notifications),
+            ],
+          ),
         ),
-      ),
-      PopupMenuItem(
-        value: SettingsAction.settings,
-        child: Row(
-          children: [
-            const Icon(Icons.settings_outlined),
-            const SizedBox(width: 18),
-            Text(L10n.of(context).settings),
-          ],
+        PopupMenuItem(
+          value: SettingsAction.settings,
+          child: Row(
+            children: [
+              const Icon(Icons.settings_outlined),
+              const SizedBox(width: 18),
+              Text(L10n.of(context).settings),
+            ],
+          ),
         ),
-      ),
-      const PopupMenuDivider(),
+        const PopupMenuDivider(),
+      ],
       for (final bundle in bundles) ...[
         if (matrix.accountBundles[bundle]!.length != 1 ||
             matrix.accountBundles[bundle]!.single!.userID != bundle)
@@ -204,8 +209,9 @@ class ClientChooserButton extends StatelessWidget {
     );
   }
 
-  /// Opens the account menu anchored to the widget of [context], e.g. on long
-  /// press of the settings item in the bottom navigation bar.
+  /// Opens a menu with only the accounts, anchored to the widget of [context],
+  /// e.g. on long press of the avatar in the bottom navigation bar. The other
+  /// entries are on the settings page in that layout.
   Future<void> showAccountMenu(BuildContext context) async {
     final box = context.findRenderObject() as RenderBox?;
     final overlay =
@@ -222,7 +228,7 @@ class ClientChooserButton extends StatelessWidget {
     final selected = await showMenu<Object>(
       context: context,
       position: position,
-      items: _bundleMenuItems(context),
+      items: _bundleMenuItems(context, accountsOnly: true),
     );
     if (selected == null || !context.mounted) return;
     _clientSelected(selected, context);

@@ -7,8 +7,10 @@ import 'package:extera_next/config/app_config.dart';
 import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/config/themes.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
+import 'package:extera_next/pages/download_manager/download_manager_view.dart';
 import 'package:extera_next/utils/fluffy_share.dart';
 import 'package:extera_next/utils/platform_infos.dart';
+import 'package:extera_next/utils/set_own_status.dart';
 import 'package:extera_next/widgets/avatar.dart';
 import 'package:extera_next/widgets/drawer.dart';
 import 'package:extera_next/widgets/list_divider.dart';
@@ -320,6 +322,68 @@ class SettingsView extends StatelessWidget {
                         },
                       ),
                     ),
+                    // with bottom navigation actions, the account menu of
+                    // the avatar only lists accounts, so these live here
+                    if (AppSettings.bottomNavigationActions.value) ...[
+                      const SizedBox(height: 8),
+                      Material(
+                        color: theme.colorScheme.surfaceContainerHigh,
+                        borderRadius: borderRadius,
+                        clipBehavior: .hardEdge,
+                        child: Column(
+                          children: [
+                            ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: theme.colorScheme.primary,
+                                child: Icon(
+                                  Icons.edit_outlined,
+                                  color: theme.colorScheme.onPrimary,
+                                ),
+                              ),
+                              title: Text(L10n.of(context).setStatus),
+                              onTap: () => setOwnStatus(context),
+                            ),
+                            const ListDivider(),
+                            ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: theme.colorScheme.secondary,
+                                child: Icon(
+                                  Icons.adaptive.share_outlined,
+                                  color: theme.colorScheme.onSecondary,
+                                ),
+                              ),
+                              title: Text(L10n.of(context).inviteContact),
+                              onTap: () => FluffyShare.shareInviteLink(context),
+                            ),
+                            const ListDivider(),
+                            ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: theme.colorScheme.tertiary,
+                                child: Icon(
+                                  Icons.download_outlined,
+                                  color: theme.colorScheme.onTertiary,
+                                ),
+                              ),
+                              title: Text(L10n.of(context).downloads),
+                              onTap: () =>
+                                  DownloadManagerView.showDownloads(context),
+                            ),
+                            const ListDivider(),
+                            ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: theme.colorScheme.primary,
+                                child: Icon(
+                                  Icons.archive_outlined,
+                                  color: theme.colorScheme.onPrimary,
+                                ),
+                              ),
+                              title: Text(L10n.of(context).archive),
+                              onTap: () => context.go('/rooms/archive'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     Material(
                       color: theme.colorScheme.surfaceContainerHigh,

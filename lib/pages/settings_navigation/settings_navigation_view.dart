@@ -50,11 +50,14 @@ class SettingsNavigationView extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SettingsSwitchListTile.adaptive(
-                        title: L10n.of(context).useLegacyAppBar,
-                        setting: AppSettings.useLegacyChatListAppBar,
-                      ),
-                      const ListDivider(),
+                      // the bottom navigation actions use their own app bar
+                      if (!AppSettings.bottomNavigationActions.value) ...[
+                        SettingsSwitchListTile.adaptive(
+                          title: L10n.of(context).useLegacyAppBar,
+                          setting: AppSettings.useLegacyChatListAppBar,
+                        ),
+                        const ListDivider(),
+                      ],
                       SettingsSwitchListTile.adaptive(
                         title: L10n.of(context).useLegacyNavBar,
                         setting: AppSettings.useLegacyNavBar,
