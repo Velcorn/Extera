@@ -4305,5 +4305,7 @@
         }
     },
     "hiddenMessage": "Hidden message",
-    "@hiddenMessage": {}
+    "@hiddenMessage": {},
+    "databaseKeyUnavailable": "Could not unlock the database. Please unlock your system keyring (e.g. KWallet or GNOME Keyring) and restart the app. Your account data has been kept.",
+    "@databaseKeyUnavailable": {}
 }
