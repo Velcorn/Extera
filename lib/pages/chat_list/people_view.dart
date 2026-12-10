@@ -162,7 +162,7 @@ class _PeopleViewState extends State<PeopleView> {
           return CustomScrollView(
             controller: scrollController,
             slivers: [
-              if (AppSettings.useLegacyChatListAppBar.value)
+              if (widget.chatListController.useLegacyAppBar)
                 ChatListLegacyHeader(controller: widget.chatListController)
               else
                 ChatListHeader(controller: widget.chatListController),
