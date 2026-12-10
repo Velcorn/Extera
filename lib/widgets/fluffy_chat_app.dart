@@ -109,6 +109,7 @@ class _FluffyChatAppState extends State<FluffyChatApp> {
             schemeVariant,
             pureBlack,
             twemoji,
+            dracula,
           ) => MaterialApp.router(
             title: AppConfig.applicationName,
             themeMode: themeMode,
@@ -119,6 +120,7 @@ class _FluffyChatAppState extends State<FluffyChatApp> {
               schemeVariant,
               pureBlack,
               twemoji,
+              dracula,
             ),
             darkTheme: FluffyThemes.buildTheme(
               context,
@@ -127,6 +129,7 @@ class _FluffyChatAppState extends State<FluffyChatApp> {
               schemeVariant,
               pureBlack,
               twemoji,
+              dracula,
             ),
             scrollBehavior: CustomScrollBehavior(),
             localizationsDelegates: [

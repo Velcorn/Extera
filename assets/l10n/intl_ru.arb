@@ -2145,6 +2145,8 @@
         "type": "String",
         "placeholders": {}
     },
+    "draculaTheme": "Dracula",
+    "draculaThemeDesc": "Использовать цветовую схему Dracula в тёмном режиме. Вместе с чёрным фоном получится вариант для AMOLED.",
     "pureBlackToggle": "Чёрный фон (AMOLED)",
     "@pureBlackToggle": {
         "type": "String",
