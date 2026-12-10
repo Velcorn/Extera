@@ -278,9 +278,7 @@ class ChatListViewBody extends StatelessWidget {
                           'chat_list_item_${room.client.clientName}_${room.id}',
                         ),
                         filter: filter,
-                        accountLabel: controller.showAllAccounts
-                            ? room.client.userID?.localpart
-                            : null,
+                        showAccount: controller.showAllAccounts,
                         onTap: () => controller.onChatTap(room),
                         onLongPress: (context) =>
                             controller.chatContextAction(room, context, space),
