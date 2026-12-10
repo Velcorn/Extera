@@ -26,7 +26,6 @@ import 'package:extera_next/utils/privacy_options.dart';
 import 'package:extera_next/utils/set_own_status.dart';
 import 'package:extera_next/utils/show_scaffold_dialog.dart';
 import 'package:extera_next/utils/show_update_snackbar.dart';
-import 'package:extera_next/widgets/adaptive_dialogs/set_status_dialog.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_account_chooser_dialog.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_modal_action_popup.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
