@@ -4305,5 +4305,9 @@
         }
     },
     "hiddenMessage": "Hidden message",
-    "@hiddenMessage": {}
+    "@hiddenMessage": {},
+    "draculaTheme": "Dracula",
+    "@draculaTheme": {},
+    "draculaThemeDesc": "Use the Dracula color scheme in dark mode. Combine with Pure Black for an AMOLED variant.",
+    "@draculaThemeDesc": {}
 }

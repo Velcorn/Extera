@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:extera_next/config/app_settings.dart';
+import 'package:extera_next/config/dracula_theme.dart';
 import 'app_config.dart';
 
 abstract class FluffyThemes {
@@ -42,6 +43,7 @@ abstract class FluffyThemes {
     DynamicSchemeVariant? variant,
     bool? pureBlack,
     bool? twemoji,
+    bool? dracula,
   ]) {
     final extraDarkColors = (brightness == Brightness.dark && pureBlack == true)
         ? {
@@ -59,20 +61,22 @@ abstract class FluffyThemes {
           }
         : {};
 
-    final colorScheme = ColorScheme.fromSeed(
-      brightness: brightness,
-      seedColor: seed ?? Color(AppSettings.colorSchemeSeed.value),
-      surface: extraDarkColors['surface'],
-      surfaceBright: extraDarkColors['surfaceBright'],
-      surfaceContainer: extraDarkColors['surfaceContainer'],
-      surfaceContainerHigh: extraDarkColors['surfaceContainerHigh'],
-      surfaceContainerHighest: extraDarkColors['surfaceContainerHighest'],
-      surfaceContainerLow: extraDarkColors['surfaceContainerLow'],
-      surfaceContainerLowest: extraDarkColors['surfaceContainerLowest'],
-      surfaceDim: extraDarkColors['surfaceDim'],
-      surfaceTint: extraDarkColors['surfaceTint'],
-      dynamicSchemeVariant: variant ?? DynamicSchemeVariant.tonalSpot,
-    );
+    final colorScheme = brightness == Brightness.dark && dracula == true
+        ? draculaColorScheme(pureBlack: pureBlack == true)
+        : ColorScheme.fromSeed(
+            brightness: brightness,
+            seedColor: seed ?? Color(AppSettings.colorSchemeSeed.value),
+            surface: extraDarkColors['surface'],
+            surfaceBright: extraDarkColors['surfaceBright'],
+            surfaceContainer: extraDarkColors['surfaceContainer'],
+            surfaceContainerHigh: extraDarkColors['surfaceContainerHigh'],
+            surfaceContainerHighest: extraDarkColors['surfaceContainerHighest'],
+            surfaceContainerLow: extraDarkColors['surfaceContainerLow'],
+            surfaceContainerLowest: extraDarkColors['surfaceContainerLowest'],
+            surfaceDim: extraDarkColors['surfaceDim'],
+            surfaceTint: extraDarkColors['surfaceTint'],
+            dynamicSchemeVariant: variant ?? DynamicSchemeVariant.tonalSpot,
+          );
 
     final dividerColor = brightness == Brightness.dark
         ? colorScheme.surfaceContainerHighest

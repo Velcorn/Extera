@@ -118,6 +118,14 @@ class SettingsStyleView extends StatelessWidget {
                             ThemeController.of(context).setPureBlack(b),
                         setting: AppSettings.pureBlack,
                       ),
+                      const ListDivider(),
+                      SettingsSwitchListTile.adaptive(
+                        title: L10n.of(context).draculaTheme,
+                        subtitle: L10n.of(context).draculaThemeDesc,
+                        onChanged: (b) =>
+                            ThemeController.of(context).setDracula(b),
+                        setting: AppSettings.dracula,
+                      ),
                     ],
                     const ListDivider(),
                     DynamicColorBuilder(

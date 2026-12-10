@@ -4369,5 +4369,7 @@
     "richPresenceApps": "Приложения с доступом",
     "richPresenceNoApps": "Приложения ещё не подключались",
     "richPresenceServerPort": "Ожидание приложений на порту {port}",
-    "hiddenMessage": "Сообщение скрыто"
+    "hiddenMessage": "Сообщение скрыто",
+    "draculaTheme": "Dracula",
+    "draculaThemeDesc": "Использовать цветовую схему Dracula в тёмном режиме. Вместе с чёрным фоном получится вариант для AMOLED."
 }

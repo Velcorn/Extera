@@ -14,6 +14,7 @@ class ThemeBuilder extends StatefulWidget {
     DynamicSchemeVariant schemeVariant,
     bool pureBlack,
     bool twemoji,
+    bool dracula,
   )
   builder;
 
@@ -22,6 +23,7 @@ class ThemeBuilder extends StatefulWidget {
   final String pureBlackSettingsKey;
   final String twemojiSettingsKey;
   final String schemeVariantSettingsKey;
+  final String draculaSettingsKey;
 
   const ThemeBuilder({
     required this.builder,
@@ -30,6 +32,7 @@ class ThemeBuilder extends StatefulWidget {
     this.pureBlackSettingsKey = 'xyz.extera.next.pureBlack',
     this.twemojiSettingsKey = 'xyz.extera.next.twemojiFont',
     this.schemeVariantSettingsKey = 'xyz.extera.next.schemeVariant',
+    this.draculaSettingsKey = 'xyz.extera.next.dracula',
     super.key,
   });
 
@@ -43,6 +46,7 @@ class ThemeController extends State<ThemeBuilder> {
   Color? _primaryColor;
   bool? _pureBlack;
   bool? _twemoji;
+  bool? _dracula;
   DynamicSchemeVariant? _variant;
 
   ThemeMode get themeMode => _themeMode ?? ThemeMode.system;
@@ -52,6 +56,8 @@ class ThemeController extends State<ThemeBuilder> {
   bool get pureBlack => _pureBlack ?? false;
 
   bool get twemoji => _twemoji ?? false;
+
+  bool get dracula => _dracula ?? false;
 
   DynamicSchemeVariant get variant =>
       _variant ?? DynamicSchemeVariant.tonalSpot;
@@ -67,6 +73,7 @@ class ThemeController extends State<ThemeBuilder> {
     final rawColor = preferences.getInt(widget.primaryColorSettingsKey);
     final rawPureBlack = preferences.getBool(widget.pureBlackSettingsKey);
     final rawTwemoji = preferences.getBool(widget.twemojiSettingsKey);
+    final rawDracula = preferences.getBool(widget.draculaSettingsKey);
     final rawVariant =
         preferences.getInt(widget.schemeVariantSettingsKey) ??
         DynamicSchemeVariant.values.indexOf(.tonalSpot);
@@ -78,6 +85,7 @@ class ThemeController extends State<ThemeBuilder> {
       _primaryColor = rawColor == null ? null : Color(rawColor);
       _pureBlack = rawPureBlack;
       _twemoji = rawTwemoji;
+      _dracula = rawDracula;
       _variant = .values[rawVariant];
     });
   }
@@ -132,6 +140,15 @@ class ThemeController extends State<ThemeBuilder> {
     });
   }
 
+  Future<void> setDracula(bool newDracula) async {
+    final preferences = _sharedPreferences ??=
+        await SharedPreferences.getInstance();
+    await preferences.setBool(widget.draculaSettingsKey, newDracula);
+    setState(() {
+      _dracula = newDracula;
+    });
+  }
+
   Future<void> setTwemoji(bool newTwemoji) async {
     final preferences = _sharedPreferences ??=
         await SharedPreferences.getInstance();
@@ -159,6 +176,7 @@ class ThemeController extends State<ThemeBuilder> {
           variant,
           pureBlack,
           twemoji,
+          dracula,
         ),
       ),
     );

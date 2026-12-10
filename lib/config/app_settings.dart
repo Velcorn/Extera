@@ -109,6 +109,7 @@ enum AppSettings<T> {
   doNotSendIfCantClean<bool>('xyz.extera.next.doNotSendIfCantClean', true),
   themeMode<String>('xyz.extera.next.themeMode', 'system'),
   pureBlack<bool>('xyz.extera.next.pureBlack', false),
+  dracula<bool>('xyz.extera.next.dracula', false),
   renderHtml<bool>('chat.fluffy.renderHtml', true),
   schemeVariant<int>('xyz.extera.next.schemeVariant', 0),
   hideRedactedEvents<bool>('chat.fluffy.hideRedactedEvents', false),
