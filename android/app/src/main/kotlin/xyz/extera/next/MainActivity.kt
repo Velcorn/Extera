@@ -3,7 +3,10 @@ package xyz.extera.next
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
+import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
+import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
 
@@ -23,9 +26,70 @@ class MainActivity : FlutterActivity() {
     companion object {
         var engine: FlutterEngine? = null
         fun provideEngine(context: Context): FlutterEngine {
-            val eng = engine ?: FlutterEngine(context, emptyArray(), true, false)
+            engine?.let { return it }
+            val eng = FlutterEngine(context, emptyArray(), true, false)
+            registerLauncherIconChannel(eng, context.applicationContext)
             engine = eng
             return eng
+        }
+
+        private const val LAUNCHER_ICON_CHANNEL = "xyz.extera.next/launcher_icon"
+
+        // Activity aliases in AndroidManifest.xml, one per launcher icon
+        private val launcherIconAliases = mapOf(
+            "default" to "DefaultIconAlias",
+            "minimal" to "MinimalIconAlias",
+        )
+
+        private fun registerLauncherIconChannel(engine: FlutterEngine, context: Context) {
+            MethodChannel(engine.dartExecutor.binaryMessenger, LAUNCHER_ICON_CHANNEL)
+                .setMethodCallHandler { call, result ->
+                    when (call.method) {
+                        "get" -> result.success(currentLauncherIcon(context))
+                        "set" -> {
+                            val icon = call.argument<String>("icon")
+                            if (icon == null || icon !in launcherIconAliases) {
+                                result.error("Bad arguments", "Unknown icon: $icon", null)
+                            } else {
+                                setLauncherIcon(context, icon)
+                                result.success(null)
+                            }
+                        }
+                        else -> result.notImplemented()
+                    }
+                }
+        }
+
+        private fun aliasComponent(context: Context, alias: String): ComponentName {
+            // Aliases live in the namespace of this class, which differs from
+            // the application id in some builds.
+            val namespace = MainActivity::class.java.name.substringBeforeLast('.')
+            return ComponentName(context, "$namespace.$alias")
+        }
+
+        private fun currentLauncherIcon(context: Context): String {
+            val minimal = aliasComponent(context, launcherIconAliases.getValue("minimal"))
+            val state = context.packageManager.getComponentEnabledSetting(minimal)
+            return if (state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) "minimal" else "default"
+        }
+
+        private fun setLauncherIcon(context: Context, icon: String) {
+            val pm = context.packageManager
+            // Enable the new alias before disabling the others, so that there is
+            // always a launcher entry.
+            val ordered = launcherIconAliases.entries.sortedBy { it.key != icon }
+            for ((name, alias) in ordered) {
+                val state = if (name == icon) {
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                } else {
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                }
+                pm.setComponentEnabledSetting(
+                    aliasComponent(context, alias),
+                    state,
+                    PackageManager.DONT_KILL_APP,
+                )
+            }
         }
     }
 }

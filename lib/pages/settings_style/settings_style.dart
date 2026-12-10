@@ -15,6 +15,7 @@ import 'package:extera_next/pages/chat/events/message.dart';
 import 'package:extera_next/pages/chat/events/read_receipt_style.dart';
 import 'package:extera_next/utils/adaptive_bottom_sheet.dart';
 import 'package:extera_next/utils/file_selector.dart';
+import 'package:extera_next/utils/launcher_icon.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_list_choose_dialog.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_text_input_dialog.dart';
 import 'package:extera_next/widgets/future_loading_dialog.dart';
@@ -94,6 +95,22 @@ class SettingsStyleController extends State<SettingsStyle> {
     super.initState();
     _loadWallpaperConfig();
     _loadMessageStyleSetting();
+    _loadLauncherIcon();
+  }
+
+  /// Null while unknown or on platforms without launcher icon switching.
+  bool? minimalLauncherIcon;
+
+  void _loadLauncherIcon() async {
+    if (!LauncherIcon.isSupported) return;
+    final minimal = await LauncherIcon.isMinimal();
+    if (!mounted) return;
+    setState(() => minimalLauncherIcon = minimal);
+  }
+
+  void setMinimalLauncherIcon(bool minimal) async {
+    setState(() => minimalLauncherIcon = minimal);
+    await LauncherIcon.setMinimal(minimal);
   }
 
   void _loadMessageStyleSetting() {
