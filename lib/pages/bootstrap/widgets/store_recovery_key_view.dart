@@ -11,6 +11,7 @@ import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/pages/bootstrap/view_model/bootstrap_view_model.dart';
 import 'package:extera_next/utils/fluffy_share.dart';
 import 'package:extera_next/utils/platform_infos.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 
 class StoreRecoveryKeyView extends StatelessWidget {
   final BootstrapViewModel viewModel;
@@ -36,8 +37,9 @@ class StoreRecoveryKeyView extends StatelessWidget {
                 maxLines: 4,
                 style: TextStyle(
                   fontFamily: AppSettings.monospaceFont.value,
-                  fontFamilyFallback: AppSettings.monospaceFallbackFonts.value
-                      .split(','),
+                  fontFamilyFallback: FontFallback.of(
+                    AppSettings.monospaceFallbackFonts.value,
+                  ),
                 ),
                 decoration: InputDecoration(
                   suffixIcon: IconButton(

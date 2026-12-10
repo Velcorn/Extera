@@ -6,6 +6,7 @@ import 'package:extera_next/config/app_config.dart';
 import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/widgets/layouts/max_width_body.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 
 class ProfileSourceDataDialog extends StatelessWidget {
   final Map<String, dynamic> data;
@@ -19,7 +20,9 @@ class ProfileSourceDataDialog extends StatelessWidget {
     final json = encoder.convert(data);
     final style = TextStyle(
       fontFamily: AppSettings.monospaceFont.value,
-      fontFamilyFallback: AppSettings.monospaceFallbackFonts.value.split(','),
+      fontFamilyFallback: FontFallback.of(
+        AppSettings.monospaceFallbackFonts.value,
+      ),
     );
     return Scaffold(
       appBar: AppBar(title: Text(L10n.of(context).showProfileSource)),

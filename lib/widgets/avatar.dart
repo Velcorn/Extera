@@ -5,6 +5,7 @@ import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/utils/string_color.dart';
 import 'package:extera_next/widgets/mxc_image.dart';
 import 'package:extera_next/widgets/presence_builder.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 
 class Avatar extends StatelessWidget {
   final Uri? mxContent;
@@ -90,8 +91,9 @@ class Avatar extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: AppSettings.monospaceFont.value,
-                    fontFamilyFallback: AppSettings.monospaceFallbackFonts.value
-                        .split(','),
+                    fontFamilyFallback: FontFallback.of(
+                      AppSettings.monospaceFallbackFonts.value,
+                    ),
                     color:
                         textColor ??
                         fallbackLetters.colorScheme.onPrimaryContainer,

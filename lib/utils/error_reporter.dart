@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:extera_next/config/app_config.dart';
 import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 
 class ErrorReporter {
   final BuildContext? context;
@@ -44,8 +45,9 @@ class ErrorReporter {
               style: TextStyle(
                 fontSize: 14,
                 fontFamily: AppSettings.monospaceFont.value,
-                fontFamilyFallback: AppSettings.monospaceFallbackFonts.value
-                    .split(','),
+                fontFamilyFallback: FontFallback.of(
+                  AppSettings.monospaceFallbackFonts.value,
+                ),
               ),
             ),
           ),

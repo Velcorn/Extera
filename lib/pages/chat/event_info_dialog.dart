@@ -10,6 +10,7 @@ import 'package:extera_next/utils/adaptive_bottom_sheet.dart';
 import 'package:extera_next/utils/date_time_extension.dart';
 import 'package:extera_next/widgets/avatar.dart';
 import 'package:extera_next/widgets/list_divider.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 
 extension EventInfoDialogExtension on Event {
   void showInfoDialog(BuildContext context) => showAdaptiveBottomSheet(
@@ -87,10 +88,9 @@ class EventInfoDialog extends StatelessWidget {
                       style: TextStyle(
                         color: theme.colorScheme.onSurface,
                         fontFamily: AppSettings.monospaceFont.value,
-                        fontFamilyFallback: AppSettings
-                            .monospaceFallbackFonts
-                            .value
-                            .split(','),
+                        fontFamilyFallback: FontFallback.of(
+                          AppSettings.monospaceFallbackFonts.value,
+                        ),
                       ),
                     ),
                   ),
@@ -111,10 +111,9 @@ class EventInfoDialog extends StatelessWidget {
                         style: TextStyle(
                           color: theme.colorScheme.onSurface,
                           fontFamily: AppSettings.monospaceFont.value,
-                          fontFamilyFallback: AppSettings
-                              .monospaceFallbackFonts
-                              .value
-                              .split(','),
+                          fontFamilyFallback: FontFallback.of(
+                            AppSettings.monospaceFallbackFonts.value,
+                          ),
                         ),
                       ),
                     ),

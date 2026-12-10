@@ -3,6 +3,7 @@ import 'package:matrix/matrix.dart';
 
 import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 
 class EventRedactedContent extends StatelessWidget {
   final Event event;
@@ -41,7 +42,9 @@ class EventRedactedContent extends StatelessWidget {
                     ? 'SystemFont'
                     : AppSettings.chatFont.value
               : null,
-          fontFamilyFallback: AppSettings.chatFallbackFonts.value.split(','),
+          fontFamilyFallback: FontFallback.of(
+            AppSettings.chatFallbackFonts.value,
+          ),
         );
 
         return Padding(

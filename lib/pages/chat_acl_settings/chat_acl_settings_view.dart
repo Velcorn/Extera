@@ -7,6 +7,7 @@ import 'package:extera_next/pages/chat_acl_settings/chat_acl_settings.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_text_input_dialog.dart';
 import 'package:extera_next/widgets/layouts/max_width_body.dart';
 import 'package:extera_next/widgets/list_divider.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 
 class ChatAclSettingsView extends StatelessWidget {
   final ChatAclSettingsController controller;
@@ -45,8 +46,8 @@ class ChatAclSettingsView extends StatelessWidget {
           style: TextStyle(
             color: theme.colorScheme.onSurface,
             fontFamily: AppSettings.monospaceFont.value,
-            fontFamilyFallback: AppSettings.monospaceFallbackFonts.value.split(
-              ',',
+            fontFamilyFallback: FontFallback.of(
+              AppSettings.monospaceFallbackFonts.value,
             ),
           ),
         ),

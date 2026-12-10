@@ -15,6 +15,7 @@ import 'package:extera_next/pages/key_verification/key_verification_dialog.dart'
 import 'package:extera_next/utils/beautify_string_extension.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/adaptive_dialog_action.dart';
 import 'package:extera_next/widgets/avatar.dart';
+import 'package:extera_next/utils/font_fallback.dart';
 
 Future<bool> showTrustUserInRoomDialog(BuildContext context, Room room) async {
   if (!room.encrypted) return true;
@@ -101,10 +102,9 @@ Future<bool> showTrustUserInRoomDialog(BuildContext context, Room room) async {
                                       '???',
                                   style: TextStyle(
                                     fontFamily: AppSettings.monospaceFont.value,
-                                    fontFamilyFallback: AppSettings
-                                        .monospaceFallbackFonts
-                                        .value
-                                        .split(','),
+                                    fontFamilyFallback: FontFallback.of(
+                                      AppSettings.monospaceFallbackFonts.value,
+                                    ),
                                   ),
                                 ),
                               ),
