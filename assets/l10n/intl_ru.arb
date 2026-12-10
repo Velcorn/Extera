@@ -3668,6 +3668,8 @@
     "autoMarkUnavailable": "Автоматический статус \"Недоступен\"",
     "autoMarkUnavailableDescription": "Устанавливать статус \"Недоступен\", когда приложение свёрнуто",
     "avatarBorderRadius": "Радиус закругления аватаров",
+    "minimalLauncherIcon": "Минималистичный значок",
+    "minimalLauncherIconDesc": "Белый контурный значок на прозрачном фоне, под стиль наборов значков. Лаунчеру может понадобиться время на обновление.",
     "colorPalette": "Цветовая палитра",
     "palette_tonalSpot": "Тональное пятно",
     "palette_fidelity": "Точная",

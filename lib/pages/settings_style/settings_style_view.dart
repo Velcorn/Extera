@@ -201,6 +201,17 @@ class SettingsStyleView extends StatelessWidget {
                       trailing: const Icon(Icons.chevron_right),
                       onTap: controller.setSchemeVariant,
                     ),
+                    if (controller.minimalLauncherIcon != null) ...[
+                      const ListDivider(),
+                      SwitchListTile.adaptive(
+                        title: Text(L10n.of(context).minimalLauncherIcon),
+                        subtitle: Text(
+                          L10n.of(context).minimalLauncherIconDesc,
+                        ),
+                        value: controller.minimalLauncherIcon!,
+                        onChanged: controller.setMinimalLauncherIcon,
+                      ),
+                    ],
                   ],
                 ),
               ),

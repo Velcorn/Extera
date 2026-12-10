@@ -52,10 +52,7 @@
             android:windowSoftInputMode="adjustResize"
             android:exported="true"
             android:taskAffinity="">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+            <!-- Launcher entries are the activity aliases below, one per icon -->
 
             <!-- App can open on notification action -->
             <intent-filter>
@@ -108,6 +105,29 @@
                 <data android:mimeType="*/*" />
             </intent-filter>
         </activity>
+        <!-- Selected via LauncherIcon (lib/utils/launcher_icon.dart) -->
+        <activity-alias
+            android:name=".DefaultIconAlias"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".MinimalIconAlias"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_minimal"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <activity
             android:name="com.linusu.flutter_web_auth_2.CallbackActivity"
