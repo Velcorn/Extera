@@ -4305,5 +4305,9 @@
         }
     },
     "hiddenMessage": "Hidden message",
-    "@hiddenMessage": {}
+    "@hiddenMessage": {},
+    "showEmojiButton": "Emoji and sticker button",
+    "@showEmojiButton": {},
+    "showEmojiButtonDesc": "Show the emoji and sticker button in the message composer",
+    "@showEmojiButtonDesc": {}
 }

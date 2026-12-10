@@ -4369,5 +4369,7 @@
     "richPresenceApps": "Приложения с доступом",
     "richPresenceNoApps": "Приложения ещё не подключались",
     "richPresenceServerPort": "Ожидание приложений на порту {port}",
-    "hiddenMessage": "Сообщение скрыто"
+    "hiddenMessage": "Сообщение скрыто",
+    "showEmojiButton": "Кнопка эмодзи и стикеров",
+    "showEmojiButtonDesc": "Показывать кнопку эмодзи и стикеров в поле ввода сообщения"
 }

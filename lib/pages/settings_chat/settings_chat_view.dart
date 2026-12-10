@@ -170,6 +170,12 @@ class SettingsChatView extends StatelessWidget {
                       ],
                       const ListDivider(),
                       SettingsSwitchListTile.adaptive(
+                        title: L10n.of(context).showEmojiButton,
+                        subtitle: L10n.of(context).showEmojiButtonDesc,
+                        setting: AppSettings.showEmojiButton,
+                      ),
+                      const ListDivider(),
+                      SettingsSwitchListTile.adaptive(
                         title: L10n.of(
                           context,
                         ).hideInvalidOrUnknownMessageFormats,
