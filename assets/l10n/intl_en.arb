@@ -2150,6 +2150,10 @@
         "type": "String",
         "placeholders": {}
     },
+    "draculaTheme": "Dracula",
+    "@draculaTheme": {},
+    "draculaThemeDesc": "Use the Dracula color scheme in dark mode. Combine with Pure Black for an AMOLED variant.",
+    "@draculaThemeDesc": {},
     "pureBlackToggle": "Pure Black",
     "@pureBlackToggle": {
         "type": "String",
@@ -4305,9 +4309,5 @@
         }
     },
     "hiddenMessage": "Hidden message",
-    "@hiddenMessage": {},
-    "draculaTheme": "Dracula",
-    "@draculaTheme": {},
-    "draculaThemeDesc": "Use the Dracula color scheme in dark mode. Combine with Pure Black for an AMOLED variant.",
-    "@draculaThemeDesc": {}
+    "@hiddenMessage": {}
 }
