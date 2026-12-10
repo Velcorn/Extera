@@ -19,7 +19,9 @@ import 'package:extera_next/utils/custom_image_resizer.dart';
 import 'package:extera_next/utils/init_with_restore.dart';
 import 'package:extera_next/utils/platform_infos.dart';
 import 'package:extera_next/utils/poll_events.dart';
+
 import 'matrix_sdk_extensions/flutter_matrix_dart_sdk_database/builder.dart';
+import 'matrix_sdk_extensions/flutter_matrix_dart_sdk_database/cipher.dart';
 
 abstract class ClientManager {
   static const String clientNamespace = 'im.fluffychat.store.clients';
@@ -40,9 +42,14 @@ abstract class ClientManager {
       clientNames.add(PlatformInfos.clientName);
       await store.setStringList(clientNamespace, clientNames.toList());
     }
-    final clients = await Future.wait(
-      clientNames.map((name) => createClient(name, store)),
-    );
+    final clients = (await Future.wait(
+      clientNames.map((name) => _tryCreateClient(name, store)),
+    )).nonNulls.toList();
+    if (clients.isEmpty) {
+      throw const DatabaseKeyUnavailableException(
+        'No client database could be unlocked',
+      );
+    }
     if (initialize) {
       await Future.wait(
         clients.map(
@@ -76,6 +83,23 @@ abstract class ClientManager {
       await store.setStringList(clientNamespace, clientNames.toList());
     }
     return clients;
+  }
+
+  /// Returns null if the client database is encrypted with a key that is
+  /// currently unavailable (e.g. locked keyring). Such clients are skipped for
+  /// this session but kept in the store, so they come back once unlocked.
+  static Future<Client?> _tryCreateClient(
+    String clientName,
+    SharedPreferences store,
+  ) async {
+    try {
+      return await createClient(clientName, store);
+    } on DatabaseKeyUnavailableException catch (e, s) {
+      Logs().e('Skipping client $clientName, database key unavailable', e, s);
+      final l10n = await lookupL10n(PlatformDispatcher.instance.locale);
+      sendInitNotification(l10n.databaseKeyUnavailable, e.toString());
+      return null;
+    }
   }
 
   static Future<void> addClientNameToStore(

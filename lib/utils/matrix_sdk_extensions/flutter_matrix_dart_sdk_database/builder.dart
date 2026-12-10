@@ -17,11 +17,17 @@ import 'package:universal_html/html.dart' as html;
 import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/utils/client_manager.dart';
 import 'package:extera_next/utils/platform_infos.dart';
+
 import 'cipher.dart';
 
 Future<DatabaseApi> flutterMatrixSdkDatabaseBuilder(String clientName) async {
   try {
     return await _constructDatabaseWithRetry(clientName);
+  } on DatabaseKeyUnavailableException catch (e, s) {
+    // Keep the database file: it is intact and can be opened again as soon as
+    // the keyring is unlocked.
+    Logs().wtf('Database key unavailable, keeping database file', e, s);
+    rethrow;
   } catch (e, s) {
     Logs().wtf('Unable to construct database!', e, s);
 
@@ -95,8 +101,6 @@ Future<MatrixSdkDatabase> _constructDatabase(String clientName) async {
     return await MatrixSdkDatabase.init(clientName);
   }
 
-  final cipher = await getDatabaseCipher();
-
   Directory? fileStorageLocation;
   try {
     final temporaryDirectory = PlatformInfos.isLinux
@@ -121,6 +125,10 @@ Future<MatrixSdkDatabase> _constructDatabase(String clientName) async {
 
   // migrate from potential previous SQLite database path to current one
   await _migrateLegacyLocation(path, clientName);
+
+  final cipher = await getDatabaseCipher(
+    databaseIsEncrypted: await _isEncryptedDatabaseFile(path),
+  );
 
   // in case we got a cipher, we use the encryption helper
   // to manage SQLite encryption
@@ -207,6 +215,23 @@ Future<void> _migrateLegacyLocation(
     );
     await maybeOldFile.copy(sqlFilePath);
     await maybeOldFile.delete();
+  }
+}
+
+/// Plain SQLite files start with this header, SQLCipher files look random.
+const _sqliteHeader = 'SQLite format 3\u0000';
+
+Future<bool> _isEncryptedDatabaseFile(String path) async {
+  final file = File(path);
+  if (!await file.exists()) return false;
+  if (await file.length() < _sqliteHeader.length) return false;
+
+  final raf = await file.open();
+  try {
+    final header = await raf.read(_sqliteHeader.length);
+    return String.fromCharCodes(header) != _sqliteHeader;
+  } finally {
+    await raf.close();
   }
 }
 

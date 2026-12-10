@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -13,38 +14,125 @@ import 'package:extera_next/utils/client_manager.dart';
 
 const _passwordStorageKey = 'database_password';
 
-Future<String?> getDatabaseCipher() async {
-  String? password;
+const _readRetryDelays = [
+  Duration(milliseconds: 500),
+  Duration(seconds: 1),
+  Duration(seconds: 2),
+  Duration(seconds: 4),
+];
 
+/// Thrown when an encrypted database exists but its key can not be read from
+/// the secure storage, e.g. because the keyring is locked or not yet running.
+/// The database must not be deleted or re-keyed in this case.
+class DatabaseKeyUnavailableException implements Exception {
+  final Object? cause;
+
+  const DatabaseKeyUnavailableException([this.cause]);
+
+  @override
+  String toString() => 'DatabaseKeyUnavailableException: $cause';
+}
+
+/// Whether the secure storage returned the expected database key during this
+/// app session. On Linux, flutter_secure_storage stores all keys in one keyring
+/// item and rewrites it on every write, so writes are only safe once a read
+/// has proven that the keyring content is visible.
+bool get secureStorageVerified => _secureStorageVerified;
+bool _secureStorageVerified = false;
+
+/// Set once an encrypted database was found without its key. Generating a new
+/// key afterwards could replace a key that is only temporarily invisible.
+bool _keyMissingForEncryptedDatabase = false;
+
+/// Serializes cipher access, as every client opens its database in parallel
+/// and concurrent read-then-write could otherwise generate different keys.
+Future<void> _cipherLock = Future.value();
+
+Future<String?> getDatabaseCipher({required bool databaseIsEncrypted}) {
+  final result = _cipherLock.then(
+    (_) => _getDatabaseCipher(databaseIsEncrypted: databaseIsEncrypted),
+  );
+  _cipherLock = result.then<void>((_) {}, onError: (_) {});
+  return result;
+}
+
+Future<String?> _getDatabaseCipher({required bool databaseIsEncrypted}) async {
+  const secureStorage = FlutterSecureStorage();
+
+  final String? storedPassword;
   try {
-    const secureStorage = FlutterSecureStorage();
-    final containsEncryptionKey =
-        await secureStorage.read(key: _passwordStorageKey) != null;
-    if (!containsEncryptionKey) {
-      final rng = Random.secure();
-      final list = Uint8List(32);
-      list.setAll(0, Iterable.generate(list.length, (i) => rng.nextInt(256)));
-      final newPassword = base64UrlEncode(list);
-      await secureStorage.write(key: _passwordStorageKey, value: newPassword);
-    }
-    // workaround for if we just wrote to the key and it still doesn't exist
-    password = await secureStorage.read(key: _passwordStorageKey);
-    if (password == null) throw MissingPluginException();
+    storedPassword = await _readWithRetry(secureStorage);
   } on MissingPluginException catch (e) {
-    const FlutterSecureStorage()
-        .delete(key: _passwordStorageKey)
-        .catchError((_) {});
+    if (databaseIsEncrypted) {
+      _keyMissingForEncryptedDatabase = true;
+      throw DatabaseKeyUnavailableException(e);
+    }
     Logs().w('Database encryption is not supported on this platform', e);
     _sendNoEncryptionWarning(e);
+    return null;
   } catch (e, s) {
-    const FlutterSecureStorage()
-        .delete(key: _passwordStorageKey)
-        .catchError((_) {});
+    // Never delete or overwrite the stored key here: a locked or not yet
+    // started keyring would otherwise make the existing database unreadable.
+    if (databaseIsEncrypted) {
+      _keyMissingForEncryptedDatabase = true;
+      throw DatabaseKeyUnavailableException(e);
+    }
     Logs().w('Unable to init database encryption', e, s);
     _sendNoEncryptionWarning(e);
+    return null;
   }
 
-  return password;
+  if (storedPassword != null) {
+    _secureStorageVerified = true;
+    return storedPassword;
+  }
+
+  if (databaseIsEncrypted) {
+    _keyMissingForEncryptedDatabase = true;
+    throw const DatabaseKeyUnavailableException(
+      'Secure storage returned no key for an encrypted database',
+    );
+  }
+
+  if (_keyMissingForEncryptedDatabase) {
+    throw const DatabaseKeyUnavailableException(
+      'Refusing to create a new key while another database misses its key',
+    );
+  }
+
+  try {
+    final newPassword = _generatePassword();
+    await secureStorage.write(key: _passwordStorageKey, value: newPassword);
+    final password = await secureStorage.read(key: _passwordStorageKey);
+    if (password != newPassword) throw MissingPluginException();
+    _secureStorageVerified = true;
+    return password;
+  } catch (e, s) {
+    Logs().w('Unable to init database encryption', e, s);
+    _sendNoEncryptionWarning(e);
+    return null;
+  }
+}
+
+Future<String?> _readWithRetry(FlutterSecureStorage secureStorage) async {
+  for (final delay in _readRetryDelays) {
+    try {
+      return await secureStorage.read(key: _passwordStorageKey);
+    } on MissingPluginException {
+      rethrow;
+    } on PlatformException catch (e) {
+      Logs().w('Unable to read database key, retrying in $delay', e);
+      await Future.delayed(delay);
+    }
+  }
+  return await secureStorage.read(key: _passwordStorageKey);
+}
+
+String _generatePassword() {
+  final rng = Random.secure();
+  final list = Uint8List(32);
+  list.setAll(0, Iterable.generate(list.length, (i) => rng.nextInt(256)));
+  return base64UrlEncode(list);
 }
 
 void _sendNoEncryptionWarning(Object exception) async {

@@ -7,6 +7,7 @@ import 'package:matrix/matrix.dart';
 import 'package:extera_next/config/app_config.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/utils/client_manager.dart';
+import 'package:extera_next/utils/matrix_sdk_extensions/flutter_matrix_dart_sdk_database/cipher.dart';
 import 'package:extera_next/utils/platform_infos.dart';
 
 class SessionBackup {
@@ -87,7 +88,10 @@ extension InitWithRestoreExtension on Client {
             deviceId != null &&
             userId != null;
         assert(hasBackup);
-        if (hasBackup) {
+        // On Linux every write rewrites the whole keyring item. Writing while
+        // the keyring content is invisible would wipe all other stored keys.
+        final canWriteBackup = !PlatformInfos.isLinux || secureStorageVerified;
+        if (hasBackup && canWriteBackup) {
           Logs().v('Store session in backup');
           storage?.write(
             key: storageKey,
