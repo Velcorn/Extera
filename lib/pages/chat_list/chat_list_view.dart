@@ -11,7 +11,7 @@ import 'package:extera_next/widgets/drawer.dart';
 import 'package:extera_next/widgets/matrix.dart';
 import 'package:extera_next/widgets/navigation_rail.dart';
 import 'chat_list_body.dart';
-import 'start_chat_fab.dart';
+import 'chat_list_fab.dart';
 
 class ChatListView extends StatelessWidget {
   final ChatListController controller;
@@ -28,9 +28,9 @@ class ChatListView extends StatelessWidget {
         ? ValueListenableBuilder(
             valueListenable: controller.scrolledToTop,
             builder: (context, scrolledToTop, _) =>
-                StartChatFab(extended: scrolledToTop),
+                ChatListFab(controller, extended: scrolledToTop),
           )
-        : StartChatFab();
+        : ChatListFab(controller);
 
     final modern =
         !controller.isSearchMode &&

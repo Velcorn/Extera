@@ -22,6 +22,7 @@ import 'package:extera_next/utils/check_updates.dart';
 import 'package:extera_next/utils/localized_exception_extension.dart';
 import 'package:extera_next/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:extera_next/utils/platform_infos.dart';
+import 'package:extera_next/utils/privacy_options.dart';
 import 'package:extera_next/utils/show_scaffold_dialog.dart';
 import 'package:extera_next/utils/show_update_snackbar.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/set_status_dialog.dart';
@@ -1106,6 +1107,32 @@ class ChatListController extends State<ChatList>
   bool get bottomNavigationActions =>
       AppSettings.bottomNavigationActions.value &&
       !FluffyThemes.isColumnMode(context);
+
+  /// With bottom navigation actions the modern app bar has room for a
+  /// "new chat" button, which replaces the floating action button.
+  bool get newChatInAppBar =>
+      bottomNavigationActions && !AppSettings.useLegacyChatListAppBar.value;
+
+  Future<void> markAllAsRead() async {
+    final rooms = Matrix.of(
+      context,
+    ).client.rooms.where((room) => room.isUnread).toList();
+    await showFutureLoadingDialog(
+      context: context,
+      future: () => Future.wait(rooms.map(_markRoomAsRead)),
+    );
+  }
+
+  Future<void> _markRoomAsRead(Room room) async {
+    if (room.markedUnread) await room.markUnread(false);
+    final eventId = room.lastEvent?.eventId;
+    if (eventId == null) return;
+    await room.setReadMarker(
+      eventId,
+      mRead: eventId,
+      public: shouldSendPublicReadReceipts(room.client, room.id),
+    );
+  }
 
   void startSearchFromNavigation() {
     if (scrollController.hasClients) scrollController.jumpTo(0);

@@ -2569,6 +2569,8 @@
     },
     "openChat": "Open Chat",
     "@openChat": {},
+    "markAllAsRead": "Mark all as read",
+    "@markAllAsRead": {},
     "markAsRead": "Mark as read",
     "@markAsRead": {},
     "reportUser": "Report user",

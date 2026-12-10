@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -121,9 +122,14 @@ class _ChatListHeaderDelegate extends SliverPersistentHeaderDelegate {
                         },
                       ),
                     const Spacer(),
-                    if (controller.bottomNavigationActions)
-                      _SyncStatusIndicator(client: client)
-                    else if (progress == 0.0 && !controller.isSearchMode)
+                    if (controller.bottomNavigationActions) ...[
+                      _SyncStatusIndicator(client: client),
+                      IconButton(
+                        tooltip: L10n.of(context).newChat,
+                        onPressed: () => context.go('/rooms/newprivatechat'),
+                        icon: const Icon(Icons.edit_outlined),
+                      ),
+                    ] else if (progress == 0.0 && !controller.isSearchMode)
                       IconButton(
                         onPressed: () {
                           controller.scrollController.animateTo(
