@@ -36,7 +36,9 @@ class ChatListItem extends StatefulWidget {
   final void Function()? onForget;
   final void Function() onTap;
   final String? filter;
-  final String? accountLabel;
+  /// Shows the avatar of this account next to the chat, used when the chats
+  /// of all accounts are listed together.
+  final bool showAccount;
 
   const ChatListItem(
     this.room, {
@@ -46,7 +48,7 @@ class ChatListItem extends StatefulWidget {
     this.onLongPress,
     this.onForget,
     this.filter,
-    this.accountLabel,
+    this.showAccount = false,
     this.space,
     super.key,
   });
@@ -81,7 +83,7 @@ class _ChatListItemState extends State<ChatListItem> {
         oldWidget.activeChat != widget.activeChat ||
         oldWidget.noBackgroundColor != widget.noBackgroundColor ||
         oldWidget.filter != widget.filter ||
-        oldWidget.accountLabel != widget.accountLabel) {
+        oldWidget.showAccount != widget.showAccount) {
       _cachedChild = null;
     }
   }
@@ -233,26 +235,25 @@ class _ChatListItemState extends State<ChatListItem> {
                   ),
                 ),
                 ChatCallIndicator(room: widget.room),
-                if (widget.accountLabel != null)
+                if (widget.showAccount)
                   Padding(
                     padding: const EdgeInsets.only(left: 4.0),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.secondaryContainer,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        widget.accountLabel!,
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: theme.colorScheme.onSecondaryContainer,
-                        ),
-                      ),
+                    child: FutureBuilder<Profile>(
+                      future: widget.room.client.fetchOwnProfile(),
+                      builder: (context, snapshot) {
+                        final name =
+                            snapshot.data?.displayName ??
+                            widget.room.client.userID?.localpart;
+                        return Tooltip(
+                          message: name ?? '',
+                          child: Avatar(
+                            mxContent: snapshot.data?.avatarUrl,
+                            name: name,
+                            size: 18,
+                            client: widget.room.client,
+                          ),
+                        );
+                      },
                     ),
                   ),
                 if (isMuted)
