@@ -3184,6 +3184,7 @@
             }
         }
     },
+    "databaseKeyUnavailable": "Не удалось разблокировать базу данных. Разблокируйте системную связку ключей (например, KWallet или GNOME Keyring) и перезапустите приложение. Данные аккаунта сохранены.",
     "noDatabaseEncryption": "Шифрование базы данных не поддерживается на этой платформе",
     "@noDatabaseEncryption": {},
     "thereAreCountUsersBlocked": "Заблокировано {count} пользователей.",
@@ -4369,6 +4370,5 @@
     "richPresenceApps": "Приложения с доступом",
     "richPresenceNoApps": "Приложения ещё не подключались",
     "richPresenceServerPort": "Ожидание приложений на порту {port}",
-    "hiddenMessage": "Сообщение скрыто",
-    "databaseKeyUnavailable": "Не удалось разблокировать базу данных. Разблокируйте системную связку ключей (например, KWallet или GNOME Keyring) и перезапустите приложение. Данные аккаунта сохранены."
+    "hiddenMessage": "Сообщение скрыто"
 }
