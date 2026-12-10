@@ -31,6 +31,29 @@ replace linux/CMakeLists.txt \
   'set(APPLICATION_ID "xyz.extera.next")' "set(APPLICATION_ID \"$APP_ID\")"
 replace linux/my_application.cc '"Extera Next"' "\"$APP_NAME\""
 
+REPO_URL="https://github.com/Velcorn/Vextera"
+cfg=lib/config/app_config.dart
+replace "$cfg" "_applicationName = 'Extera'" "_applicationName = '$APP_NAME'"
+replace "$cfg" \
+  "'https://source.extera.xyz/api/v1/repos/Extera/Extera/releases'" \
+  "'https://api.github.com/repos/Velcorn/Vextera/releases'"
+replace "$cfg" "downloadUpdateUrl = 'https://extera.xyz/'" \
+  "downloadUpdateUrl = '$REPO_URL/releases/latest'"
+replace "$cfg" "'https://source.extera.xyz/Extera/Extera/src/branch/main/PRIVACY.md'" \
+  "'$REPO_URL/blob/dev/PRIVACY.md'"
+replace "$cfg" "sourceCodeUrl = 'https://source.extera.xyz/Extera/Extera'" \
+  "sourceCodeUrl = '$REPO_URL'"
+replace "$cfg" "'https://source.extera.xyz/Extera/Extera/issues'" "'$REPO_URL/issues'"
+replace "$cfg" "'https://source.extera.xyz/Extera/Extera/src/branch/main/CHANGELOG.md'" \
+  "'$REPO_URL/releases'"
+replace "$cfg" "host: 'source.extera.xyz'" "host: 'github.com'"
+replace "$cfg" "path: '/Extera/Extera/issues'" "path: '/Velcorn/Vextera/issues'"
+replace lib/config/app_settings.dart \
+  "applicationName<String>('xyz.extera.app_name', 'Extera')" \
+  "applicationName<String>('xyz.extera.app_name', '$APP_NAME')"
+# app name in all translations; invites still point to upstream Extera
+perl -pi -e 's/\bExtera\b/Vextera/g unless /"inviteText"/' assets/l10n/*.arb
+
 res=android/app/src/main/res
 cp branding/android/drawable/ic_launcher_foreground.xml \
   branding/android/drawable/ic_launcher_monochrome.xml \

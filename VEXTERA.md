@@ -57,7 +57,9 @@ The newest builds are always at
 `https://github.com/Velcorn/Vextera/releases/latest/download/vextera-arm64.apk`.
 
 The branding is applied at build time by `scripts/vextera/rebrand.sh`, so the
-sources stay identical to upstream. Run it before building locally.
+sources stay identical to upstream. It sets the app id, name and icons, renames
+the app in all translations (invites still point to upstream Extera) and points
+the source, changelog, issues and update check links to this repo. Run it before building locally.
 
 ## Patches for dependencies
 
