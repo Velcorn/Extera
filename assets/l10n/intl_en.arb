@@ -3722,6 +3722,10 @@
     "addToFavourites": "Add to favourites",
     "removeFromRecents": "Remove from recents",
     "favouriteStickers": "Favourite",
+    "showEmojiButton": "Emoji and sticker button",
+    "@showEmojiButton": {},
+    "showEmojiButtonDesc": "Show the emoji and sticker button in the message composer",
+    "@showEmojiButtonDesc": {},
     "showCameraButton": "Take photo/video",
     "showCameraButtonDesc": "Show a button to take a photo/video in message composer",
     "loadImageNoSize": "Load image",
@@ -4305,9 +4309,5 @@
         }
     },
     "hiddenMessage": "Hidden message",
-    "@hiddenMessage": {},
-    "showEmojiButton": "Emoji and sticker button",
-    "@showEmojiButton": {},
-    "showEmojiButtonDesc": "Show the emoji and sticker button in the message composer",
-    "@showEmojiButtonDesc": {}
+    "@hiddenMessage": {}
 }

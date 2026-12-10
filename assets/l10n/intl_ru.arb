@@ -3774,6 +3774,8 @@
     "enableAppBarCenterTitle": "Отображать заголовок комнаты в центре",
     "enableChatFrostedGlass": "Эффект полупрозрачности",
     "favouriteStickers": "Избранные",
+    "showEmojiButton": "Кнопка эмодзи и стикеров",
+    "showEmojiButtonDesc": "Показывать кнопку эмодзи и стикеров в поле ввода сообщения",
     "showCameraButton": "Сделать фото/видео",
     "showCameraButtonDesc": "Показывать кнопку для фото/видео в поле сообщения",
     "peopleOnline": "В сети - {count}",
@@ -4369,7 +4371,5 @@
     "richPresenceApps": "Приложения с доступом",
     "richPresenceNoApps": "Приложения ещё не подключались",
     "richPresenceServerPort": "Ожидание приложений на порту {port}",
-    "hiddenMessage": "Сообщение скрыто",
-    "showEmojiButton": "Кнопка эмодзи и стикеров",
-    "showEmojiButtonDesc": "Показывать кнопку эмодзи и стикеров в поле ввода сообщения"
+    "hiddenMessage": "Сообщение скрыто"
 }
