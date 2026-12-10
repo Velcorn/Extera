@@ -3776,6 +3776,8 @@
     "enableAppBarCenterTitle": "Отображать заголовок комнаты в центре",
     "enableChatFrostedGlass": "Эффект полупрозрачности",
     "favouriteStickers": "Избранные",
+    "showEmojiButton": "Кнопка эмодзи и стикеров",
+    "showEmojiButtonDesc": "Показывать кнопку эмодзи и стикеров в поле ввода сообщения",
     "showCameraButton": "Сделать фото/видео",
     "showCameraButtonDesc": "Показывать кнопку для фото/видео в поле сообщения",
     "peopleOnline": "В сети - {count}",
