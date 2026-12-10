@@ -3695,6 +3695,7 @@
         }
     },
     "showSpaceRoomsInGlobalList": "Показывать комнаты из пространств среди всего списка",
+    "unifiedChatList": "Показывать чаты всех аккаунтов вместе",
     "newInvitation": "Новое приглашение",
     "featureSwitches": "Эксперименты",
     "useLegacyAppBar": "Старое поле поиска",

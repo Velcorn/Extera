@@ -167,6 +167,7 @@ class MatrixState extends State<Matrix> with WidgetsBindingObserver {
                   store,
                 );
                 _registerSubs(_loginClientCandidate!.clientName);
+                backgroundPush?.registerClient(_loginClientCandidate!);
                 _loginClientCandidate = null;
                 FluffyChatApp.router.go('/rooms');
               });

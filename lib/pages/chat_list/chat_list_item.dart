@@ -13,7 +13,6 @@ import 'package:extera_next/utils/room_status_extension.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:extera_next/widgets/future_loading_dialog.dart';
 import 'package:extera_next/widgets/hover_builder.dart';
-import 'package:extera_next/widgets/matrix.dart';
 import '../../config/themes.dart';
 import '../../utils/date_time_extension.dart';
 import '../../widgets/avatar.dart';
@@ -37,6 +36,7 @@ class ChatListItem extends StatefulWidget {
   final void Function()? onForget;
   final void Function() onTap;
   final String? filter;
+  final String? accountLabel;
 
   const ChatListItem(
     this.room, {
@@ -46,6 +46,7 @@ class ChatListItem extends StatefulWidget {
     this.onLongPress,
     this.onForget,
     this.filter,
+    this.accountLabel,
     this.space,
     super.key,
   });
@@ -67,7 +68,7 @@ class _ChatListItemState extends State<ChatListItem> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _cachedChild = null;
-    _roomUpdateSubscription ??= Matrix.of(context).client.onSync.stream
+    _roomUpdateSubscription ??= widget.room.client.onSync.stream
         .where((update) => update.rooms?.join?[widget.room.id] != null)
         .listen((_) => _invalidateChild());
   }
@@ -79,7 +80,8 @@ class _ChatListItemState extends State<ChatListItem> {
         oldWidget.space != widget.space ||
         oldWidget.activeChat != widget.activeChat ||
         oldWidget.noBackgroundColor != widget.noBackgroundColor ||
-        oldWidget.filter != widget.filter) {
+        oldWidget.filter != widget.filter ||
+        oldWidget.accountLabel != widget.accountLabel) {
       _cachedChild = null;
     }
   }
@@ -91,7 +93,6 @@ class _ChatListItemState extends State<ChatListItem> {
   }
 
   Widget _buildItem(BuildContext context) {
-    final client = Matrix.of(context).client;
     final theme = Theme.of(context);
 
     final isMuted = widget.room.pushRuleState != PushRuleState.notify;
@@ -232,6 +233,28 @@ class _ChatListItemState extends State<ChatListItem> {
                   ),
                 ),
                 ChatCallIndicator(room: widget.room),
+                if (widget.accountLabel != null)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4.0),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.secondaryContainer,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        widget.accountLabel!,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: theme.colorScheme.onSecondaryContainer,
+                        ),
+                      ),
+                    ),
+                  ),
                 if (isMuted)
                   const Padding(
                     padding: EdgeInsets.only(left: 4.0),
@@ -367,7 +390,7 @@ class _ChatListItemState extends State<ChatListItem> {
                                                           .directChatMatrixID ==
                                                       null
                                                   ? receipt.user.id !=
-                                                        client.userID!
+                                                        widget.room.client.userID!
                                                   : receipt.user.id ==
                                                         widget
                                                             .room
