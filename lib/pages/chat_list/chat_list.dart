@@ -1136,10 +1136,13 @@ class ChatListController extends State<ChatList>
   }
 
   /// Whether search and settings live in the bottom navigation bar instead of
-  /// the app bar. Only used in single column mode.
+  /// the app bar. Also hides the spaces navigation rail in column mode.
   bool get bottomNavigationActions =>
-      AppSettings.bottomNavigationActions.value &&
-      !FluffyThemes.isColumnMode(context);
+      AppSettings.bottomNavigationActions.value;
+
+  bool get showNavigationRail =>
+      AppSettings.displayNavigationRail.value ||
+      (FluffyThemes.isColumnMode(context) && !bottomNavigationActions);
 
   /// With bottom navigation actions the modern app bar has room for a
   /// "new chat" button, which replaces the floating action button.
