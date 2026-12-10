@@ -21,6 +21,7 @@ import 'package:extera_next/config/themes.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/pages/chat/chat_view.dart';
 import 'package:extera_next/pages/chat/event_info_dialog.dart';
+import 'package:extera_next/pages/chat/input_bar.dart';
 import 'package:extera_next/pages/chat/events/message.dart';
 import 'package:extera_next/pages/chat/message_context_menu.dart';
 import 'package:extera_next/pages/chat/message_edits_dialog.dart';
@@ -150,6 +151,7 @@ class ChatController extends State<ChatPageWithRoom>
   final ValueNotifier<double> inputBarHeight = ValueNotifier<double>(88);
 
   late final FocusNode inputFocus;
+  final ValueNotifier<bool> suggestionsVisible = ValueNotifier(false);
 
   Timer? typingCoolDown;
   Timer? typingTimeout;
@@ -894,6 +896,7 @@ class ChatController extends State<ChatPageWithRoom>
     timeline = null;
     inputFocus.removeListener(_inputFocusListener);
     inputFocus.dispose();
+    suggestionsVisible.dispose();
     WidgetsBinding.instance.removeObserver(this);
     inputBarHeight.dispose();
     scrollController.dispose();
@@ -1869,6 +1872,10 @@ class ChatController extends State<ChatPageWithRoom>
   }
 
   KeyEventResult _customKeyHandling(FocusNode node, KeyEvent evt) {
+    if (suggestionsVisible.value && InputBar.isSuggestionKey(evt.logicalKey)) {
+      return KeyEventResult.ignored;
+    }
+
     if (evt is KeyDownEvent &&
         evt.logicalKey == LogicalKeyboardKey.arrowUp &&
         !PlatformInfos.isMobile &&
