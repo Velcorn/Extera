@@ -30,6 +30,14 @@ git merge --no-edit origin/fork/vextera origin/fix/linux-keyring \
 git push --force-with-lease origin dev
 ```
 
+## Icons
+
+`branding/` holds the icons, applied at build time by the rebrand script:
+
+- `icon.svg`: `[V]` in Dracula colors, used for the Arch package
+- `icon-line.svg`: white line version in the style of Arcticons, used as the
+  Android launcher icon (transparent background) and themed icon
+
 ## Builds
 
 The *Vextera builds* workflow publishes the rolling `dev-latest` prerelease:

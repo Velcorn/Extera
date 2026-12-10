@@ -31,4 +31,12 @@ replace linux/CMakeLists.txt \
   'set(APPLICATION_ID "xyz.extera.next")' "set(APPLICATION_ID \"$APP_ID\")"
 replace linux/my_application.cc '"Extera Next"' "\"$APP_NAME\""
 
+res=android/app/src/main/res
+cp branding/android/drawable/ic_launcher_foreground.xml \
+  branding/android/drawable/ic_launcher_monochrome.xml "$res/drawable/"
+for density in "$res"/mipmap-*dpi; do
+  cp branding/android/ic_launcher.png "$density/ic_launcher.png"
+done
+replace "$res/values/ic_launcher_background.xml" '#FFFFFF' '#00000000'
+
 echo "rebrand: applied $APP_NAME ($APP_ID)"
