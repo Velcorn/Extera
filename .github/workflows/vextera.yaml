@@ -1,8 +1,9 @@
 name: Vextera builds
 
 # Fork-only (GitHub). Builds the vextera Android APK (arm64, e.g. Pixel 9 Pro)
-# and an Arch Linux package from source, and publishes both as a numbered
-# release when building dev. Version: <upstream pubspec version>-vx.<run>.
+# and an Arch Linux package from source. Builds of dev are published as a
+# release named by date (2026.12.10, then 2026.12.10.1 for a second build that
+# day) and the package goes to the pacman repo in the "arch-repo" release.
 
 on:
   push:
@@ -32,7 +33,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       sha: ${{ steps.meta.outputs.sha }}
-      upstream: ${{ steps.meta.outputs.upstream }}
       version: ${{ steps.meta.outputs.version }}
     steps:
       - uses: actions/checkout@v4
@@ -41,11 +41,19 @@ jobs:
 
       - id: meta
         run: |
-          upstream=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
-          test -n "$upstream" || { echo "::error::no version in pubspec.yaml"; exit 1; }
+          base=$(TZ=Europe/Berlin date +%Y.%-m.%-d)
+          # highest build number already released today, -1 if none
+          n=-1
+          for tag in $(git ls-remote --tags origin | sed -n 's|.*refs/tags/v\([0-9.]*\)$|\1|p'); do
+            if [ "$tag" = "$base" ]; then
+              [ "$n" -lt 0 ] && n=0
+            elif [ "${tag%.*}" = "$base" ] && [ "${tag##*.}" -gt "$n" ]; then
+              n=${tag##*.}
+            fi
+          done
+          if [ "$n" -lt 0 ]; then version=$base; else version=$base.$((n + 1)); fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "upstream=$upstream" >> "$GITHUB_OUTPUT"
-          echo "version=$upstream-vx.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
   apk:
     needs: meta
@@ -149,14 +157,28 @@ jobs:
           cp branding/linux/de.devfin.vextera.svg branding/linux/de.devfin.vextera.png packaging/arch/
           useradd -m builder
           chown -R builder packaging/arch
-          export VEXTERA_PKGVER="${{ needs.meta.outputs.upstream }}.vx${{ github.run_number }}"
+          export VEXTERA_PKGVER="${{ needs.meta.outputs.version }}"
           (cd packaging/arch && sudo -u builder --preserve-env=VEXTERA_PKGVER makepkg --nodeps)
           mv packaging/arch/vextera-*.pkg.tar.zst .
+
+      - name: Build pacman repo database
+        run: |
+          mkdir repo
+          repo-add repo/vextera.db.tar.gz vextera-*.pkg.tar.zst
+          # pacman fetches vextera.db; release assets can't be symlinks
+          cp --remove-destination repo/vextera.db.tar.gz repo/vextera.db
+          cp --remove-destination repo/vextera.files.tar.gz repo/vextera.files
 
       - uses: actions/upload-artifact@v4
         with:
           name: vextera-arch
           path: vextera-*.pkg.tar.zst
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vextera-arch-repo
+          path: repo/
           retention-days: 30
 
   release:
@@ -173,8 +195,18 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
+          name: vextera-apk
           path: dist
-          merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: vextera-arch
+          path: dist
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: vextera-arch-repo
+          path: repo
 
       - name: Publish release
         env:
@@ -182,7 +214,7 @@ jobs:
           SHA: ${{ needs.meta.outputs.sha }}
           VERSION: ${{ needs.meta.outputs.version }}
         run: |
-          prev=$(git tag --list 'v*-vx.*' | sort -t. -k4,4n | tail -n1)
+          prev=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name || true)
           {
             echo "Built from dev at ${SHA::7}. Personal fork for my own use, (almost) entirely vibecoded: use at your own risk."
             echo
@@ -194,5 +226,19 @@ jobs:
           } > notes.md
           gh release create "v$VERSION" dist/* --repo "$GITHUB_REPOSITORY" \
             --target "$SHA" --title "Vextera $VERSION" --notes-file notes.md --latest
-          # superseded by numbered releases
-          gh release delete dev-latest --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+
+      - name: Update pacman repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view arch-repo --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+            gh release create arch-repo --repo "$GITHUB_REPOSITORY" --prerelease --latest=false \
+              --title "Arch Linux repository" \
+              --notes "pacman repository with the newest Vextera package, see VEXTERA.md. Not a release."
+          pkg=$(basename dist/vextera-*.pkg.tar.zst)
+          gh release upload arch-repo "dist/$pkg" repo/* --repo "$GITHUB_REPOSITORY" --clobber
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/arch-repo" \
+            --jq ".assets[] | select(.name | endswith(\".pkg.tar.zst\")) | select(.name != \"$pkg\") | .id" |
+            while read -r id; do
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id"
+            done

@@ -42,19 +42,31 @@ git push --force-with-lease origin dev
 
 ## Builds
 
-Every push to `dev` makes a numbered release, `v<upstream>-vx.<run>`
-(e.g. `v26.6.0-vx.12`): the upstream version from `pubspec.yaml` plus the
-workflow run number, which only goes up. The release notes list the commits
-since the previous release. The app shows the same version, and the Android
-version code is the run number.
+Every push to `dev` makes a release named by date (calendar versioning, Berlin
+time): `v2026.12.10` for the first build of a day, then `v2026.12.10.1`,
+`v2026.12.10.2` and so on. The release notes list the commits since the
+previous release. The app shows the same version, and the Android version code
+is the workflow run number, which only goes up.
 
 - `vextera-arm64.apk`, signed with the `DEV_KEYSTORE_BASE64` /
-  `DEV_KEYSTORE_PASSWORD` secrets (alias `dev`)
-- `vextera-<upstream>.vx<run>-1-x86_64.pkg.tar.zst`, built from source in an
-  Arch Linux container: `sudo pacman -U vextera-*.pkg.tar.zst`
+  `DEV_KEYSTORE_PASSWORD` secrets (alias `dev`). Newest:
+  `https://github.com/Velcorn/Vextera/releases/latest/download/vextera-arm64.apk`
+- `vextera-<version>-1-x86_64.pkg.tar.zst`, built from source in an Arch Linux
+  container
 
-The newest builds are always at
-`https://github.com/Velcorn/Vextera/releases/latest/download/vextera-arm64.apk`.
+### Arch Linux
+
+The `arch-repo` release is a pacman repository with the newest package. Add it
+to `/etc/pacman.conf`:
+
+```
+[vextera]
+SigLevel = Optional TrustAll
+Server = https://github.com/Velcorn/Vextera/releases/download/arch-repo
+```
+
+Then `sudo pacman -Sy vextera` once; updates come with `sudo pacman -Syu`.
+The packages are not signed: pacman trusts what this repo's CI uploads.
 
 The branding is applied at build time by `scripts/vextera/rebrand.sh`, so the
 sources stay identical to upstream. It sets the app id, name and icons, renames
