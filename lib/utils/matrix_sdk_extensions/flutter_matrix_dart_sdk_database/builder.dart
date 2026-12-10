@@ -39,11 +39,9 @@ Future<DatabaseApi> flutterMatrixSdkDatabaseBuilder(String clientName) async {
       Logs().e('Unable to send error notification', e, s);
     }
 
-    // Delete database file:
-    if (!kIsWeb) {
-      final dbFile = File(await _getDatabasePath(clientName));
-      if (await dbFile.exists()) await dbFile.delete();
-    }
+    // Move the database aside instead of deleting it, so that it can still be
+    // recovered, e.g. when it failed to open because of a wrong key.
+    if (!kIsWeb) await _moveDatabaseAside(await _getDatabasePath(clientName));
 
     // Try again
     return await _constructDatabaseWithRetry(clientName);
@@ -215,6 +213,16 @@ Future<void> _migrateLegacyLocation(
     );
     await maybeOldFile.copy(sqlFilePath);
     await maybeOldFile.delete();
+  }
+}
+
+Future<void> _moveDatabaseAside(String path) async {
+  final suffix = '.broken-${DateTime.now().millisecondsSinceEpoch}';
+  for (final file in [File(path), File('$path-wal'), File('$path-shm')]) {
+    if (!await file.exists()) continue;
+    final target = '${file.path}$suffix';
+    Logs().w('Moving unreadable database file to $target');
+    await file.rename(target);
   }
 }
 
