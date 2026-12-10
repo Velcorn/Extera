@@ -1,5 +1,11 @@
 # Extera
 
+> **Vextera is a personal fork of Extera, made for my own use and (almost)
+> entirely vibecoded with AI assistance.** It is not affiliated with or
+> supported by the Extera project. Expect rough edges; use it at your own
+> risk. For the real thing, use [Extera](https://source.extera.xyz/Extera/Extera).
+> Fork notes: [VEXTERA.md](VEXTERA.md)
+
 [![#extera:extera.xyz](https://img.shields.io/matrix/extera:extera.xyz.svg?fetchMode=summary&server_fqdn=matrix.org)](https://matrix.to/#/#extera:extera.xyz) [![Issue tracker](https://img.shields.io/gitea/issues/open/Extera/Extera?gitea_url=https%3A%2F%2Fsource.extera.xyz)](https://source.extera.xyz/Extera/Extera/issues)
 
 A FluffyChat fork on steroids, aimed at adding more features.

@@ -3,9 +3,9 @@
 pkgname=vextera
 pkgver=${VEXTERA_PKGVER:-0}
 pkgrel=1
-pkgdesc='Vextera, a personal fork of the Extera Matrix client'
+pkgdesc='Personal, mostly vibecoded fork of the Extera Matrix client'
 arch=('x86_64')
-url='https://github.com/Velcorn/Extera'
+url='https://github.com/Velcorn/Vextera'
 license=('AGPL-3.0-or-later')
 depends=(
   'gtk3' 'libsecret' 'jsoncpp' 'openssl' 'webkit2gtk-4.1'

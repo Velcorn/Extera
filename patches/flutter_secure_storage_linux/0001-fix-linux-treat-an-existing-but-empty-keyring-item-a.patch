@@ -1,0 +1,114 @@
+From 244c0b1c846413b016c5b8a1423867012e657a7d Mon Sep 17 00:00:00 2001
+From: Velcorn <8927053+Velcorn@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 11:01:49 +0000
+Subject: [PATCH 1/2] fix(linux): treat an existing but empty keyring item as
+ corruption
+
+A cleared store is "{}" and the plugin never stores an empty secret, so
+an item whose secret is empty has lost its content. Returning an empty
+object for it made the next write replace every stored key with only the
+key being written. Fail closed with KeyringItemCorrupted instead; deleteAll
+still recovers.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ linux/include/Secret.hpp                      | 22 +++++++++-
+ ...lutter_secure_storage_linux_plugin_test.cc | 43 +++++++++++++++++++
+ 2 files changed, 64 insertions(+), 1 deletion(-)
+
+diff --git a/linux/include/Secret.hpp b/linux/include/Secret.hpp
+index e72d6d5..9f97fc8 100644
+--- a/linux/include/Secret.hpp
++++ b/linux/include/Secret.hpp
+@@ -211,6 +211,17 @@ public:
+     return result;
+   }
+ 
++  // The raw secret of the item, or an empty string if there is none.
++  std::string readRawSecret() {
++    g_autoptr(GError) err = nullptr;
++    secret_autofree gchar *result = secret_password_lookupv_sync(
++        &the_schema, m_attributes.getGHashTable(), nullptr, &err);
++    if (err) {
++      throw LibsecretError("secret_password_lookupv_sync", err);
++    }
++    return result == nullptr ? std::string() : std::string(result);
++  }
++
+   nlohmann::json readFromKeyring() {
+     nlohmann::json value = nlohmann::json::object();
+ 
+@@ -222,7 +233,16 @@ public:
+       if (err) {
+         throw LibsecretError("secret_password_lookupv_sync", err);
+       }
+-      if(result != NULL && strcmp(result, "") != 0){
++      if (result != NULL) {
++        // A cleared store is "{}" and the plugin never stores an empty
++        // secret, so an item that exists but is empty has lost its content.
++        // Treating it as empty would let the next write replace every key
++        // with just the one being written, so fail closed instead.
++        if (result[0] == '\0') {
++          throw LibsecretError(
++              "KeyringItemCorrupted",
++              "Keyring item exists but its secret is empty");
++        }
+         value = nlohmann::json::parse(result);
+       }
+     }
+diff --git a/linux/test/flutter_secure_storage_linux_plugin_test.cc b/linux/test/flutter_secure_storage_linux_plugin_test.cc
+index ca4f68e..154dfbb 100644
+--- a/linux/test/flutter_secure_storage_linux_plugin_test.cc
++++ b/linux/test/flutter_secure_storage_linux_plugin_test.cc
+@@ -287,5 +287,48 @@ TEST_F(SchemaMigrationTest, NoLegacyDataIsNoOp) {
+   EXPECT_EQ(current_->getItem("missing"), "");
+ }
+ 
++// Stores a raw secret under the same schema and attributes as `label` /
++// `account`, bypassing SecretStorage, to simulate a damaged keyring item.
++static void storeRawSecret(const char *label, const char *account,
++                           const char *secret) {
++  const SecretSchema schema = {
++      label, SECRET_SCHEMA_NONE, {{"account", SECRET_SCHEMA_ATTRIBUTE_STRING}}};
++  g_autoptr(GError) err = nullptr;
++  ASSERT_TRUE(secret_password_store_sync(&schema, nullptr, label, secret,
++                                         nullptr, &err, "account", account,
++                                         nullptr));
++  ASSERT_EQ(err, nullptr);
++}
++
++TEST_F(SecretStorageTest, EmptyItemIsReportedAsCorruption) {
++  ASSERT_TRUE(storage_->addItem("database_password", "secret"));
++  storeRawSecret("fss_native_test", "fss_native_test.secureStorage", "");
++
++  EXPECT_THROW(storage_->getItem("database_password"), LibsecretError);
++  try {
++    storage_->readFromKeyring();
++    FAIL() << "expected LibsecretError";
++  } catch (const LibsecretError &e) {
++    EXPECT_STREQ(e.code(), "KeyringItemCorrupted");
++  }
++}
++
++TEST_F(SecretStorageTest, WriteToEmptyItemDoesNotReplaceIt) {
++  storeRawSecret("fss_native_test", "fss_native_test.secureStorage", "");
++
++  EXPECT_THROW(storage_->addItem("other_key", "value"), LibsecretError);
++  EXPECT_THROW(storage_->deleteItem("other_key"), LibsecretError);
++  EXPECT_EQ(storage_->readRawSecret(), "");
++}
++
++TEST_F(SecretStorageTest, DeleteAllRecoversFromEmptyItem) {
++  storeRawSecret("fss_native_test", "fss_native_test.secureStorage", "");
++
++  storage_->deleteKeyring();
++
++  ASSERT_TRUE(storage_->addItem("key", "value"));
++  EXPECT_EQ(storage_->getItem("key"), "value");
++}
++
+ }  // namespace test
+ }  // namespace flutter_secure_storage_linux
+-- 
+2.43.0
+

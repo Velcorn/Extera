@@ -158,4 +158,4 @@ jobs:
           gh release delete dev-latest --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
           gh release create dev-latest dist/* --repo "$GITHUB_REPOSITORY" \
             --prerelease --target "$SHA" --title "Vextera dev build" \
-            --notes "Built from dev at ${SHA::7} (run ${{ github.run_number }})."
+            --notes "Built from dev at ${SHA::7} (run ${{ github.run_number }}). Personal fork for my own use, (almost) entirely vibecoded: use at your own risk."
