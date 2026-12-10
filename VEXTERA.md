@@ -39,6 +39,9 @@ git push --force-with-lease origin dev
 - `icon-line.svg`: white line version in the style of Arcticons, used as the
   Android themed icon and as the "Minimal app icon" option (Settings > Style,
   from `feature/minimal-launcher-icon`)
+- `android/drawable/notifications_icon.xml` (PNGs for older Android in
+  `android/notifications_icon/`): the line icon with a thicker stroke, used as
+  the notification icon
 
 ## Builds
 
