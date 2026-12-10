@@ -42,9 +42,12 @@ class SettingsView extends StatelessWidget {
     final activeRoute = GoRouter.of(
       context,
     ).routeInformationProvider.value.uri.path;
+    final showNavigationRail =
+        FluffyThemes.isColumnMode(context) &&
+        !AppSettings.bottomNavigationActions.value;
     return Row(
       children: [
-        if (FluffyThemes.isColumnMode(context)) ...[
+        if (showNavigationRail) ...[
           SpacesNavigationRail(
             activeSpaceId: null,
             onGoToChats: () => context.go('/rooms'),
@@ -56,8 +59,7 @@ class SettingsView extends StatelessWidget {
         Expanded(
           child: Scaffold(
             drawer:
-                FluffyThemes.isColumnMode(context) ||
-                    AppSettings.displayNavigationRail.value
+                showNavigationRail || AppSettings.displayNavigationRail.value
                 ? null
                 : ExteraDrawer(
                     activeSpaceId: null,
@@ -66,7 +68,7 @@ class SettingsView extends StatelessWidget {
                         context.go('/rooms?spaceId=$spaceId'),
                     rootSpaces: matrix.rootSpaces,
                   ),
-            appBar: FluffyThemes.isColumnMode(context)
+            appBar: showNavigationRail
                 ? null
                 : AppBar(
                     title: Text(L10n.of(context).settings),

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:extera_next/config/app_settings.dart';
-import 'package:extera_next/config/themes.dart';
 import 'package:extera_next/pages/chat_list/chat_list.dart';
 import 'package:extera_next/pages/chat_list/chat_list_bottom_navbar.dart';
 import 'package:extera_next/pages/chat_list/chat_list_legacy_bottom_navbar.dart';
@@ -52,8 +51,7 @@ class ChatListView extends StatelessWidget {
       },
       child: Row(
         children: [
-          if (FluffyThemes.isColumnMode(context) ||
-              AppSettings.displayNavigationRail.value) ...[
+          if (controller.showNavigationRail) ...[
             SpacesNavigationRail(
               activeSpaceId: controller.activeSpaceId,
               onGoToChats: controller.clearActiveSpace,
@@ -68,9 +66,7 @@ class ChatListView extends StatelessWidget {
               excludeFromSemantics: true,
               behavior: HitTestBehavior.translucent,
               child: Scaffold(
-                drawer:
-                    FluffyThemes.isColumnMode(context) ||
-                        AppSettings.displayNavigationRail.value
+                drawer: controller.showNavigationRail
                     ? null
                     : ExteraDrawer(
                         activeSpaceId: controller.activeSpaceId,

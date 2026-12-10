@@ -3625,7 +3625,7 @@
     "useLegacyAppBar": "Legacy search bar",
     "bottomNavigationActions": "Search and settings in bottom bar",
     "@bottomNavigationActions": {},
-    "bottomNavigationActionsDesc": "Move search and your avatar from the top bar into the bottom navigation and hide the spaces tab. Long press the avatar for the account menu.",
+    "bottomNavigationActionsDesc": "Move search and your avatar from the top bar into the bottom navigation and hide the spaces tab and sidebar. Long press the avatar for the account menu.",
     "@bottomNavigationActionsDesc": {},
     "useLegacyNavBar": "Legacy navigation bar",
     "appIntro": "Welcome to Extera. This is a decentralised chat app for [matrix]. Learn more at https://matrix.org/",
