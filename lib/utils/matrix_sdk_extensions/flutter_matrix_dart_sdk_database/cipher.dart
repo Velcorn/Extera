@@ -33,13 +33,6 @@ class DatabaseKeyUnavailableException implements Exception {
   String toString() => 'DatabaseKeyUnavailableException: $cause';
 }
 
-/// Whether the secure storage returned the expected database key during this
-/// app session. On Linux, flutter_secure_storage stores all keys in one keyring
-/// item and rewrites it on every write, so writes are only safe once a read
-/// has proven that the keyring content is visible.
-bool get secureStorageVerified => _secureStorageVerified;
-bool _secureStorageVerified = false;
-
 /// Set once an encrypted database was found without its key. Generating a new
 /// key afterwards could replace a key that is only temporarily invisible.
 bool _keyMissingForEncryptedDatabase = false;
@@ -83,7 +76,6 @@ Future<String?> _getDatabaseCipher({required bool databaseIsEncrypted}) async {
   }
 
   if (storedPassword != null) {
-    _secureStorageVerified = true;
     return storedPassword;
   }
 
@@ -105,7 +97,6 @@ Future<String?> _getDatabaseCipher({required bool databaseIsEncrypted}) async {
     await secureStorage.write(key: _passwordStorageKey, value: newPassword);
     final password = await secureStorage.read(key: _passwordStorageKey);
     if (password != newPassword) throw MissingPluginException();
-    _secureStorageVerified = true;
     return password;
   } catch (e, s) {
     Logs().w('Unable to init database encryption', e, s);
