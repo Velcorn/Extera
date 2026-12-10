@@ -26,7 +26,8 @@ git fetch origin
 git checkout -B dev origin/main
 git merge --no-edit origin/fork/vextera origin/fix/linux-keyring \
   origin/feature/multi-account origin/feature/hide-emoji-button \
-  origin/feature/dracula-theme origin/feature/bottom-nav
+  origin/feature/dracula-theme origin/feature/bottom-nav \
+  origin/feature/minimal-launcher-icon
 git push --force-with-lease origin dev
 ```
 
@@ -34,9 +35,10 @@ git push --force-with-lease origin dev
 
 `branding/` holds the icons, applied at build time by the rebrand script:
 
-- `icon.svg`: `[V]` in Dracula colors, used for the Arch package
+- `icon.svg`: `[V]` in Dracula colors, the default icon on Android and Arch
 - `icon-line.svg`: white line version in the style of Arcticons, used as the
-  Android launcher icon (transparent background) and themed icon
+  Android themed icon and as the "Minimal app icon" option (Settings > Style,
+  from `feature/minimal-launcher-icon`)
 
 ## Builds
 

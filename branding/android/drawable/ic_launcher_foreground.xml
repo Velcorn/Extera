@@ -3,13 +3,6 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-  <!-- 48x48 line icon mapped onto the visible 72dp area of the layer -->
-  <group android:scaleX="1.5" android:scaleY="1.5" android:translateX="18" android:translateY="18">
-    <path
-        android:pathData="M17,13 H13 V35 H17 M31,13 H35 V35 H31 M19.5,16 L24,32 L28.5,16"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-  </group>
+  <path android:fillColor="#BD93F9" android:pathData="M30,33 H40 V39 H36 V69 H40 V75 H30 Z M78,33 H68 V39 H72 V69 H68 V75 H78 Z" />
+  <path android:fillColor="#FF79C6" android:pathData="M44,39 H50.5 L54,51.5 L57.5,39 H64 L57.2,69 H50.8 Z" />
 </vector>
