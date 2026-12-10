@@ -126,6 +126,7 @@ jobs:
       - name: Build pacman package
         run: |
           tar -czf packaging/arch/vextera-bundle.tar.gz -C build/linux/x64/release bundle
+          cp branding/linux/de.devfin.vextera.svg branding/linux/de.devfin.vextera.png packaging/arch/
           useradd -m builder
           chown -R builder packaging/arch
           export VEXTERA_PKGVER="$(date -u +%Y%m%d).${{ github.run_number }}"

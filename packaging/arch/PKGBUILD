@@ -1,5 +1,6 @@
-# Packages a Linux bundle built by .github/workflows/vextera.yaml (or locally,
-# see packaging/arch/README.md) into a pacman package.
+# Packages a Linux bundle built by .github/workflows/vextera.yaml into a
+# pacman package. Expects vextera-bundle.tar.gz and the icons from
+# branding/linux next to this file.
 pkgname=vextera
 pkgver=${VEXTERA_PKGVER:-0}
 pkgrel=1
@@ -14,8 +15,9 @@ depends=(
 )
 optdepends=('kwallet: secret storage on KDE' 'gnome-keyring: secret storage on GNOME')
 options=('!strip' '!debug')
-source=('vextera-bundle.tar.gz' 'de.devfin.vextera.desktop')
-sha256sums=('SKIP' 'SKIP')
+source=('vextera-bundle.tar.gz' 'de.devfin.vextera.desktop'
+        'de.devfin.vextera.svg' 'de.devfin.vextera.png')
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP')
 
 package() {
   install -dm755 "$pkgdir/opt/vextera"
@@ -26,6 +28,8 @@ package() {
 
   install -Dm644 "$srcdir/de.devfin.vextera.desktop" \
     "$pkgdir/usr/share/applications/de.devfin.vextera.desktop"
-  install -Dm644 "$srcdir/bundle/data/flutter_assets/assets/logo.png" \
-    "$pkgdir/usr/share/pixmaps/de.devfin.vextera.png"
+  install -Dm644 "$srcdir/de.devfin.vextera.svg" \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/de.devfin.vextera.svg"
+  install -Dm644 "$srcdir/de.devfin.vextera.png" \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/de.devfin.vextera.png"
 }

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Vextera icon: brackets and V in the Dracula palette -->
+  <rect width="108" height="108" rx="26" fill="#282A36"/>
+  <path d="M30,33 H40 V39 H36 V69 H40 V75 H30 Z M78,33 H68 V39 H72 V69 H68 V75 H78 Z" fill="#BD93F9"/>
+  <path d="M44,39 H50.5 L54,51.5 L57.5,39 H64 L57.2,69 H50.8 Z" fill="#FF79C6"/>
+</svg>
