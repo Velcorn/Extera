@@ -40,6 +40,10 @@ class InputBar extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final bool readOnly;
 
+  /// Set to true while the suggestion list is shown, so key handling on the
+  /// [focusNode] can leave arrow keys, Enter and Escape to the list.
+  final ValueNotifier<bool>? suggestionsVisible;
+
   static List<_CachedEmoji>? _cachedEmojis;
   static List<_CachedEmoji> get _allEmojis =>
       _cachedEmojis ??= Emoji.all().map((e) => _CachedEmoji(e)).toList();
@@ -57,6 +61,7 @@ class InputBar extends StatelessWidget {
     this.onChanged,
     this.textInputAction,
     this.readOnly = false,
+    this.suggestionsVisible,
     super.key,
   });
 
@@ -240,9 +245,11 @@ class InputBar extends StatelessWidget {
     Map<String, String?> suggestion,
     void Function(Map<String, String?>) onSelected,
     Client? client,
+    bool highlighted,
   ) {
     final theme = Theme.of(context);
     const size = 30.0;
+    final selectedTileColor = theme.colorScheme.surfaceContainerHighest;
     if (suggestion['type'] == 'command') {
       final command = suggestion['name']!;
       final hint = commandHint(L10n.of(context), command);
@@ -251,6 +258,8 @@ class InputBar extends StatelessWidget {
         waitDuration: const Duration(days: 1), // don't show on hover
         child: ListTile(
           onTap: () => onSelected(suggestion),
+          selected: highlighted,
+          selectedTileColor: selectedTileColor,
           title: Text(
             commandExample(command),
             style: TextStyle(
@@ -275,6 +284,8 @@ class InputBar extends StatelessWidget {
         waitDuration: const Duration(days: 1), // don't show on hover
         child: ListTile(
           onTap: () => onSelected(suggestion),
+          selected: highlighted,
+          selectedTileColor: selectedTileColor,
           leading: SizedBox.square(
             dimension: size,
             child: Text(
@@ -289,6 +300,8 @@ class InputBar extends StatelessWidget {
     if (suggestion['type'] == 'emote') {
       return ListTile(
         onTap: () => onSelected(suggestion),
+        selected: highlighted,
+        selectedTileColor: selectedTileColor,
         leading: MxcImage(
           // ensure proper ordering ...
           key: ValueKey(suggestion['name']),
@@ -327,6 +340,8 @@ class InputBar extends StatelessWidget {
       final url = Uri.parse(suggestion['avatar_url'] ?? '');
       return ListTile(
         onTap: () => onSelected(suggestion),
+        selected: highlighted,
+        selectedTileColor: selectedTileColor,
         leading: Avatar(
           mxContent: url,
           name:
@@ -352,9 +367,11 @@ class InputBar extends StatelessWidget {
       controller!.selection.baseOffset,
     );
     var startText = '';
-    final afterText = replaceText == controller!.text
-        ? ''
-        : controller!.text.substring(controller!.selection.baseOffset + 1);
+    var afterText = controller!.text.substring(
+      controller!.selection.baseOffset,
+    );
+    // the inserted text already ends with a space
+    if (afterText.startsWith(' ')) afterText = afterText.substring(1);
     var insertText = '';
     if (suggestion['type'] == 'command') {
       insertText = '${suggestion['name']!} ';
@@ -421,71 +438,91 @@ class InputBar extends StatelessWidget {
       focusNode: focusNode,
       textEditingController: controller,
       optionsBuilder: getSuggestions,
-      fieldViewBuilder: (context, controller, focusNode, _) => TextField(
-        controller: controller,
-        focusNode: focusNode,
-        readOnly: readOnly,
-        onEditingComplete: () {
-          // To not lose focus on iOS:
-          // https://github.com/krille-chan/fluffychat/issues/2784
-        },
-        contextMenuBuilder: (c, e) => MarkdownContextBuilder(
-          editableTextState: e,
-          controller: controller,
-        ),
-        contentInsertionConfiguration: ContentInsertionConfiguration(
-          onContentInserted: (KeyboardInsertedContent content) {
-            final data = content.data;
-            if (data == null) return;
+      fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) =>
+          Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onKeyEvent: (node, event) =>
+                _handleSuggestionKey(node.context!, event, onFieldSubmitted),
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              readOnly: readOnly,
+              onEditingComplete: () {
+                // To not lose focus on iOS:
+                // https://github.com/krille-chan/fluffychat/issues/2784
+              },
+              contextMenuBuilder: (c, e) => MarkdownContextBuilder(
+                editableTextState: e,
+                controller: controller,
+              ),
+              contentInsertionConfiguration: ContentInsertionConfiguration(
+                onContentInserted: (KeyboardInsertedContent content) {
+                  final data = content.data;
+                  if (data == null) return;
 
-            final file = MatrixFile(
-              mimeType: content.mimeType,
-              bytes: data,
-              name: content.uri.split('/').last,
-            );
-            room.sendFileEvent(file, shrinkImageMaxDimension: 1600);
-          },
-        ),
-        minLines: minLines,
-        maxLines: maxLines,
-        keyboardType: keyboardType,
-        textInputAction: textInputAction,
-        autofocus: false,
-        spellCheckConfiguration: PlatformInfos.supportsSpellCheck
-            ? const SpellCheckConfiguration()
-            : null,
-        inputFormatters: [
-          LengthLimitingTextInputFormatter((maxPDUSize / 3).floor()),
-        ],
-        onSubmitted: (text) {
-          // fix for library for now
-          // it sets the types for the callback incorrectly
-          onSubmitted!(text);
-        },
-        maxLength: AppSettings.textMessageMaxLength.value,
-        decoration: decoration,
-        onChanged: (text) {
-          // fix for the library for now
-          // it sets the types for the callback incorrectly
-          onChanged!(text);
-        },
-        textCapitalization: TextCapitalization.sentences,
-      ),
+                  final file = MatrixFile(
+                    mimeType: content.mimeType,
+                    bytes: data,
+                    name: content.uri.split('/').last,
+                  );
+                  room.sendFileEvent(file, shrinkImageMaxDimension: 1600);
+                },
+              ),
+              minLines: minLines,
+              maxLines: maxLines,
+              keyboardType: keyboardType,
+              textInputAction: textInputAction,
+              autofocus: false,
+              spellCheckConfiguration: PlatformInfos.supportsSpellCheck
+                  ? const SpellCheckConfiguration()
+                  : null,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter((maxPDUSize / 3).floor()),
+              ],
+              onSubmitted: (text) {
+                // fix for library for now
+                // it sets the types for the callback incorrectly
+                onSubmitted!(text);
+              },
+              maxLength: AppSettings.textMessageMaxLength.value,
+              decoration: decoration,
+              onChanged: (text) {
+                // fix for the library for now
+                // it sets the types for the callback incorrectly
+                onChanged!(text);
+              },
+              textCapitalization: TextCapitalization.sentences,
+            ),
+          ),
       optionsViewBuilder: (c, onSelected, s) {
         final suggestions = s.toList();
-        return Material(
-          elevation: theme.appBarTheme.scrolledUnderElevation ?? 4,
-          shadowColor: theme.appBarTheme.shadowColor,
-          borderRadius: BorderRadius.circular(AppConfig.borderRadius),
-          clipBehavior: Clip.hardEdge,
-          child: ListView.builder(
-            shrinkWrap: true,
-            itemCount: suggestions.length,
-            itemBuilder: (context, i) => buildSuggestion(
-              c,
-              suggestions[i],
-              onSelected,
-              Matrix.of(context).client,
+        return _SuggestionsView(
+          visible: suggestionsVisible,
+          child: Material(
+            elevation: theme.appBarTheme.scrolledUnderElevation ?? 4,
+            shadowColor: theme.appBarTheme.shadowColor,
+            borderRadius: BorderRadius.circular(AppConfig.borderRadius),
+            clipBehavior: Clip.hardEdge,
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: suggestions.length,
+              itemBuilder: (context, i) {
+                final highlighted =
+                    AutocompleteHighlightedOption.of(context) == i;
+                if (highlighted) {
+                  WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => _ensureVisible(context),
+                  );
+                }
+                return buildSuggestion(
+                  c,
+                  suggestions[i],
+                  onSelected,
+                  Matrix.of(context).client,
+                  highlighted,
+                );
+              },
             ),
           ),
         );
@@ -494,4 +531,73 @@ class InputBar extends StatelessWidget {
       optionsViewOpenDirection: OptionsViewOpenDirection.up,
     );
   }
+
+  static void _ensureVisible(BuildContext context) {
+    if (!context.mounted) return;
+    Scrollable.ensureVisible(context, alignment: 0.5);
+  }
+
+  /// Keys the open suggestion list uses. Shift+Enter still inserts a line
+  /// break.
+  static bool isSuggestionKey(LogicalKeyboardKey key) => switch (key) {
+    LogicalKeyboardKey.enter ||
+    LogicalKeyboardKey.numpadEnter => !HardwareKeyboard.instance.isShiftPressed,
+    LogicalKeyboardKey.arrowUp ||
+    LogicalKeyboardKey.arrowDown ||
+    LogicalKeyboardKey.escape => true,
+    _ => false,
+  };
+
+  /// Enter picks the highlighted suggestion and Escape closes the list. Arrow
+  /// keys are handled by [Autocomplete] itself.
+  KeyEventResult _handleSuggestionKey(
+    BuildContext context,
+    KeyEvent event,
+    VoidCallback onFieldSubmitted,
+  ) {
+    if (suggestionsVisible?.value != true ||
+        event is! KeyDownEvent ||
+        !isSuggestionKey(event.logicalKey)) {
+      return KeyEventResult.ignored;
+    }
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
+        onFieldSubmitted();
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.escape:
+        Actions.maybeInvoke(context, const DismissIntent());
+        return KeyEventResult.handled;
+      default:
+        return KeyEventResult.ignored;
+    }
+  }
+}
+
+/// Reports whether the suggestion list is shown: the options view is only
+/// built while it is visible.
+class _SuggestionsView extends StatefulWidget {
+  final ValueNotifier<bool>? visible;
+  final Widget child;
+
+  const _SuggestionsView({required this.visible, required this.child});
+
+  @override
+  State<_SuggestionsView> createState() => _SuggestionsViewState();
+}
+
+class _SuggestionsViewState extends State<_SuggestionsView> {
+  @override
+  void initState() {
+    super.initState();
+    widget.visible?.value = true;
+  }
+
+  @override
+  void dispose() {
+    widget.visible?.value = false;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

@@ -311,6 +311,7 @@ class ChatInputRow extends StatelessWidget {
                           onSubmitImage: controller.sendImageFromClipBoard,
                           focusNode: controller.inputFocus,
                           controller: controller.sendController,
+                          suggestionsVisible: controller.suggestionsVisible,
                           decoration: InputDecoration(
                             contentPadding: const EdgeInsets.only(
                               left: 6.0,
