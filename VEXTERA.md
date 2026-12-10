@@ -11,25 +11,25 @@ its own data folder and keyring entry.
 
 ## Branches
 
-- `main`: exact mirror of upstream main, updated by the *Sync upstream*
-  workflow. Never commit to it.
-- `feature/*`, `fix/*`: one branch per change, based on `main`, kept
-  upstreamable (no vextera branding).
-- `fork/vextera`: fork-only files (this file, CI, rebrand script, packaging).
-- `dev` (default branch): `main` + every feature branch + `fork/vextera`.
-  Pushing it builds the APK and the Arch package.
+- `main`: exact mirror of upstream main, updated nightly by the *Sync
+  upstream* workflow. Never commit to it.
+- `dev` (default branch): everything of the fork, i.e. upstream plus our
+  changes, branding, CI and packaging. Work goes here directly or on a
+  short-lived branch that is deleted after merging. Pushing it builds the APK
+  and the Arch package.
 
-Rebuilding `dev` after an upstream sync:
+Bringing upstream changes into `dev` after a sync:
 
 ```sh
-git fetch origin
-git checkout -B dev origin/main
-git merge --no-edit origin/fork/vextera origin/fix/linux-keyring \
-  origin/feature/multi-account origin/feature/hide-emoji-button \
-  origin/feature/dracula-theme origin/feature/bottom-nav \
-  origin/feature/minimal-launcher-icon
-git push --force-with-lease origin dev
+git checkout dev
+git pull
+git merge origin/main
+git push
 ```
+
+Changes stay mostly in separate files and small additions so these merges
+stay easy. To contribute something upstream, branch from `main` and
+cherry-pick it there.
 
 ## Icons
 
@@ -37,8 +37,7 @@ git push --force-with-lease origin dev
 
 - `icon.svg`: `[V]` in Dracula colors, the default icon on Android and Arch
 - `icon-line.svg`: white line version in the style of Arcticons, used as the
-  Android themed icon and as the "Minimal app icon" option (Settings > Style,
-  from `feature/minimal-launcher-icon`)
+  Android themed icon and as the "Minimal app icon" option (Settings > Style)
 - `android/drawable/notifications_icon.xml` (PNGs for older Android in
   `android/notifications_icon/`): the line icon with a thicker stroke, used as
   the notification icon
