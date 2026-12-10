@@ -1,8 +1,8 @@
 name: Vextera builds
 
 # Fork-only (GitHub). Builds the vextera Android APK (arm64, e.g. Pixel 9 Pro)
-# and an Arch Linux package from source, and publishes both as the rolling
-# "dev-latest" prerelease when building dev.
+# and an Arch Linux package from source, and publishes both as a numbered
+# release when building dev. Version: <upstream pubspec version>-vx.<run>.
 
 on:
   push:
@@ -28,17 +28,32 @@ env:
   SDK_BRANCH: dev
 
 jobs:
-  apk:
+  meta:
     runs-on: ubuntu-latest
     outputs:
-      sha: ${{ steps.sha.outputs.sha }}
+      sha: ${{ steps.meta.outputs.sha }}
+      upstream: ${{ steps.meta.outputs.upstream }}
+      version: ${{ steps.meta.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref || github.sha }}
 
-      - id: sha
-        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - id: meta
+        run: |
+          upstream=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
+          test -n "$upstream" || { echo "::error::no version in pubspec.yaml"; exit 1; }
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "upstream=$upstream" >> "$GITHUB_OUTPUT"
+          echo "version=$upstream-vx.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+  apk:
+    needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.meta.outputs.sha }}
 
       - name: Checkout matrix-dart-sdk (path dependency)
         run: git clone --depth 1 -b "$SDK_BRANCH" "$SDK_REPO" ../matrix-dart-sdk
@@ -79,7 +94,9 @@ jobs:
       - name: Build APK
         run: |
           flutter build apk --flavor fRelease --release \
-            --target-platform android-arm64 --build-number=${{ github.run_number }}
+            --target-platform android-arm64 \
+            --build-name=${{ needs.meta.outputs.version }} \
+            --build-number=${{ github.run_number }}
           mv build/app/outputs/flutter-apk/app-*release.apk vextera-arm64.apk
 
       - uses: actions/upload-artifact@v4
@@ -89,6 +106,7 @@ jobs:
           retention-days: 30
 
   arch:
+    needs: meta
     runs-on: ubuntu-latest
     container: archlinux:base-devel
     steps:
@@ -104,7 +122,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || github.sha }}
+          ref: ${{ needs.meta.outputs.sha }}
 
       - name: Checkout matrix-dart-sdk (path dependency)
         run: git clone --depth 1 -b "$SDK_BRANCH" "$SDK_REPO" ../matrix-dart-sdk
@@ -121,7 +139,9 @@ jobs:
         run: |
           flutter config --no-analytics
           flutter pub get
-          flutter build linux --release --build-number=${{ github.run_number }}
+          flutter build linux --release \
+            --build-name=${{ needs.meta.outputs.version }} \
+            --build-number=${{ github.run_number }}
 
       - name: Build pacman package
         run: |
@@ -129,7 +149,7 @@ jobs:
           cp branding/linux/de.devfin.vextera.svg branding/linux/de.devfin.vextera.png packaging/arch/
           useradd -m builder
           chown -R builder packaging/arch
-          export VEXTERA_PKGVER="$(date -u +%Y%m%d).${{ github.run_number }}"
+          export VEXTERA_PKGVER="${{ needs.meta.outputs.upstream }}.vx${{ github.run_number }}"
           (cd packaging/arch && sudo -u builder --preserve-env=VEXTERA_PKGVER makepkg --nodeps)
           mv packaging/arch/vextera-*.pkg.tar.zst .
 
@@ -140,23 +160,39 @@ jobs:
           retention-days: 30
 
   release:
-    needs: [apk, arch]
+    needs: [meta, apk, arch]
     if: github.event_name == 'push' || inputs.ref == 'dev'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.meta.outputs.sha }}
+          fetch-depth: 0
+
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
 
-      - name: Publish rolling prerelease
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ needs.apk.outputs.sha }}
+          SHA: ${{ needs.meta.outputs.sha }}
+          VERSION: ${{ needs.meta.outputs.version }}
         run: |
+          prev=$(git tag --list 'v*-vx.*' | sort -t. -k4,4n | tail -n1)
+          {
+            echo "Built from dev at ${SHA::7}. Personal fork for my own use, (almost) entirely vibecoded: use at your own risk."
+            echo
+            if [ -n "$prev" ]; then
+              echo "## Changes since $prev"
+              echo
+              git log --no-merges --format='- %s (%h)' "$prev..$SHA" | head -n 50
+            fi
+          } > notes.md
+          gh release create "v$VERSION" dist/* --repo "$GITHUB_REPOSITORY" \
+            --target "$SHA" --title "Vextera $VERSION" --notes-file notes.md --latest
+          # superseded by numbered releases
           gh release delete dev-latest --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
-          gh release create dev-latest dist/* --repo "$GITHUB_REPOSITORY" \
-            --prerelease --target "$SHA" --title "Vextera dev build" \
-            --notes "Built from dev at ${SHA::7} (run ${{ github.run_number }}). Personal fork for my own use, (almost) entirely vibecoded: use at your own risk."
