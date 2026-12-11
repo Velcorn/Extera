@@ -23,8 +23,30 @@ class _CachedEmoji {
   _CachedEmoji(this.emoji)
     : searchTerms = [
         emoji.name.toLowerCase(),
+        emoji.shortName.toLowerCase(),
         ...emoji.keywords.map((k) => k.toLowerCase()),
       ];
+
+  int _shortNameRank(String search) {
+    final shortName = emoji.shortName.toLowerCase();
+    if (shortName == search) return 0;
+    if (shortName.startsWith(search)) return 1;
+    return 2;
+  }
+
+  int compareMatch(_CachedEmoji other, String search) {
+    final rankOrder = _shortNameRank(
+      search,
+    ).compareTo(other._shortNameRank(search));
+    if (rankOrder != 0) return rankOrder;
+
+    final index = emoji.name.indexOf(search);
+    final otherIndex = other.emoji.name.indexOf(search);
+    if (index == otherIndex) return 0;
+    if (index == -1) return 1;
+    if (otherIndex == -1) return -1;
+    return index.compareTo(otherIndex);
+  }
 }
 
 class InputBar extends StatelessWidget {
@@ -143,22 +165,7 @@ class InputBar extends StatelessWidget {
           )
           .toList();
 
-      // sort by the index of the search term in the name in order to have
-      // best matches first
-      // (thanks for the hint by github.com/nextcloud/circles devs)
-      matchingUnicodeEmojis.sort((a, b) {
-        final indexA = a.emoji.name.indexOf(emoteSearch);
-        final indexB = b.emoji.name.indexOf(emoteSearch);
-        if (indexA == -1 || indexB == -1) {
-          if (indexA == indexB) return 0;
-          if (indexA == -1) {
-            return 1;
-          } else {
-            return 0;
-          }
-        }
-        return indexA.compareTo(indexB);
-      });
+      matchingUnicodeEmojis.sort((a, b) => a.compareMatch(b, emoteSearch));
       for (final emoji in matchingUnicodeEmojis) {
         ret.add({
           'type': 'emoji',
