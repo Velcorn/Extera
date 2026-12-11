@@ -145,36 +145,13 @@ class _ChatListItemState extends State<ChatListItem> {
                   height: Avatar.defaultSize,
                   child: Stack(
                     children: [
-                      if (space != null)
-                        Positioned(
-                          top: 0,
-                          left: 0,
-                          child: Avatar(
-                            border: BorderSide(
-                              width: 2,
-                              color: backgroundColor,
-                            ),
-                            borderRadius: BorderRadius.circular(
-                              AppConfig.borderRadius / 4,
-                            ),
-                            mxContent: space.avatar,
-                            size: Avatar.defaultSize * 0.75,
-                            name: space.getLocalizedDisplayname(),
-                            onTap: () => widget.onLongPress?.call(context),
-                          ),
-                        ),
                       Positioned(
                         bottom: 0,
                         right: 0,
                         child: Avatar(
-                          border: space == null
-                              ? widget.room.isSpace
-                                    ? BorderSide(
-                                        width: 1,
-                                        color: theme.dividerColor,
-                                      )
-                                    : null
-                              : BorderSide(width: 2, color: backgroundColor),
+                          border: widget.room.isSpace
+                              ? BorderSide(width: 1, color: theme.dividerColor)
+                              : null,
                           borderRadius: widget.room.isSpace
                               ? BorderRadius.circular(
                                   AppConfig.borderRadius / 4,
@@ -185,15 +162,34 @@ class _ChatListItemState extends State<ChatListItem> {
                                   !AppSettings.hideAvatarsInInvites.value
                               ? widget.room.avatar
                               : null,
-                          size: space != null
-                              ? Avatar.defaultSize * 0.75
-                              : Avatar.defaultSize,
+                          client: widget.room.client,
                           name: displayname,
-                          presenceUserId: directChatMatrixId,
+                          presenceUserId: space == null
+                              ? directChatMatrixId
+                              : null,
                           presenceBackgroundColor: backgroundColor,
                           onTap: () => widget.onLongPress?.call(context),
                         ),
                       ),
+                      if (space != null)
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: Avatar(
+                            border: BorderSide(
+                              width: 2,
+                              color: Color.alphaBlend(
+                                backgroundColor,
+                                theme.colorScheme.surface,
+                              ),
+                            ),
+                            mxContent: space.avatar,
+                            client: widget.room.client,
+                            size: Avatar.defaultSize * 0.4,
+                            name: space.getLocalizedDisplayname(),
+                            onTap: () => widget.onLongPress?.call(context),
+                          ),
+                        ),
                       Positioned(
                         top: 0,
                         right: 0,

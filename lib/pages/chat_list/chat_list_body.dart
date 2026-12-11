@@ -62,6 +62,7 @@ class ChatListViewBody extends StatelessWidget {
         .where((room) => room.roomType == 'm.space')
         .toList();
     final userSearchResult = controller.userSearchResult;
+    final searchResultClient = controller.searchResultClient ?? client;
     const dummyChatCount = 4;
     final filter = controller.searchController.text.toLowerCase();
 
@@ -108,7 +109,10 @@ class ChatListViewBody extends StatelessWidget {
                           icon: const Icon(Icons.explore_outlined),
                         ),
                       ),
-                      PublicRoomsHorizontalList(publicRooms: publicRooms),
+                      PublicRoomsHorizontalList(
+                        publicRooms: publicRooms,
+                        client: searchResultClient,
+                      ),
                       Padding(
                         padding: const .all(8),
                         child: SearchTitle(
@@ -116,7 +120,10 @@ class ChatListViewBody extends StatelessWidget {
                           icon: const Icon(Icons.workspaces_outlined),
                         ),
                       ),
-                      PublicRoomsHorizontalList(publicRooms: publicSpaces),
+                      PublicRoomsHorizontalList(
+                        publicRooms: publicSpaces,
+                        client: searchResultClient,
+                      ),
                       Padding(
                         padding: const .all(8),
                         child: SearchTitle(
@@ -140,6 +147,7 @@ class ChatListViewBody extends StatelessWidget {
                                 scrollDirection: Axis.horizontal,
                                 itemCount: userSearchResult.results.length,
                                 itemBuilder: (context, i) => _SearchItem(
+                                  client: searchResultClient,
                                   title:
                                       userSearchResult.results[i].displayName ??
                                       userSearchResult
@@ -299,9 +307,14 @@ class ChatListViewBody extends StatelessWidget {
 }
 
 class PublicRoomsHorizontalList extends StatelessWidget {
-  const PublicRoomsHorizontalList({super.key, required this.publicRooms});
+  const PublicRoomsHorizontalList({
+    super.key,
+    required this.publicRooms,
+    required this.client,
+  });
 
   final List<PublicRoomsChunk>? publicRooms;
+  final Client client;
 
   @override
   Widget build(BuildContext context) {
@@ -318,6 +331,7 @@ class PublicRoomsHorizontalList extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               itemCount: publicRooms.length,
               itemBuilder: (context, i) => _SearchItem(
+                client: client,
                 title:
                     publicRooms[i].name ??
                     publicRooms[i].canonicalAlias?.localpart ??
@@ -341,11 +355,13 @@ class PublicRoomsHorizontalList extends StatelessWidget {
 class _SearchItem extends StatelessWidget {
   final String title;
   final Uri? avatar;
+  final Client client;
   final void Function() onPressed;
 
   const _SearchItem({
     required this.title,
     this.avatar,
+    required this.client,
     required this.onPressed,
   });
 
@@ -358,7 +374,7 @@ class _SearchItem extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const SizedBox(height: 8),
-          Avatar(mxContent: avatar, name: title),
+          Avatar(mxContent: avatar, name: title, client: client),
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: Text(

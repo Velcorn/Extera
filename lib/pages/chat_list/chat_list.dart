@@ -292,6 +292,7 @@ class ChatListController extends State<ChatList>
   Timer? _coolDown;
   SearchUserDirectoryResponse? userSearchResult;
   QueryPublicRoomsResponse? roomSearchResult;
+  Client? searchResultClient;
 
   bool isSearching = false;
   static const String _serverStoreNamespace = 'im.fluffychat.search.server';
@@ -377,6 +378,7 @@ class ChatListController extends State<ChatList>
       isSearching = false;
       this.roomSearchResult = roomSearchResult;
       this.userSearchResult = userSearchResult;
+      searchResultClient = client;
     });
   }
 
@@ -409,6 +411,7 @@ class ChatListController extends State<ChatList>
       searchController.clear();
       isSearchMode = false;
       roomSearchResult = userSearchResult = null;
+      searchResultClient = null;
       isSearching = false;
     });
     if (unfocus) searchFocusNode.unfocus();
@@ -721,6 +724,7 @@ class ChatListController extends State<ChatList>
                   room.membership != Membership.invite)
                 Avatar(
                   mxContent: room.avatar,
+                  client: room.client,
                   size: Avatar.defaultSize / 2,
                   name: displayname,
                 ),
@@ -748,6 +752,7 @@ class ChatListController extends State<ChatList>
                     room.membership != Membership.invite)
                   Avatar(
                     mxContent: space.avatar,
+                    client: space.client,
                     size: Avatar.defaultSize / 2,
                     name: space.getLocalizedDisplayname(),
                   ),

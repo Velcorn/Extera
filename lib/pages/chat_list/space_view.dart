@@ -524,6 +524,7 @@ class _SpaceViewState extends State<SpaceView> {
           leading: Avatar(
             size: avatarSize,
             mxContent: room?.avatar,
+            client: room?.client,
             name: displayname,
             border: BorderSide(width: 1, color: theme.dividerColor),
             borderRadius: BorderRadius.circular(AppConfig.borderRadius / 2),
@@ -706,6 +707,7 @@ class _SpaceViewState extends State<SpaceView> {
                                 children: [
                                   Avatar(
                                     mxContent: joinedParents[i].avatar,
+                                    client: joinedParents[i].client,
                                     name: displayname,
                                     size: Avatar.defaultSize / 2,
                                     borderRadius: BorderRadius.circular(
@@ -812,6 +814,7 @@ class _SpaceViewState extends State<SpaceView> {
                                     : Avatar(
                                         size: avatarSize,
                                         mxContent: avatarUrl,
+                                        client: room.client,
                                         name: displayname,
                                         border: item.roomType == 'm.space'
                                             ? BorderSide(
