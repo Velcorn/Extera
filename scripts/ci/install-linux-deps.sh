@@ -20,6 +20,7 @@ packages=(
   libssl-dev libwebkit2gtk-4.1-dev
   libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
   libgstreamer-plugins-good1.0-dev
+  libmpv-dev libepoxy-dev
   libkeybinder-3.0-dev
   libpulse-dev libasound2-dev
   libx11-dev libxcb1-dev libxcb-randr0-dev

@@ -10,7 +10,7 @@ url='https://github.com/Velcorn/Vextera'
 license=('AGPL-3.0-or-later')
 depends=(
   'gtk3' 'libsecret' 'jsoncpp' 'openssl' 'webkit2gtk-4.1'
-  'gstreamer' 'gst-plugins-base' 'gst-plugins-good'
+  'gstreamer' 'gst-plugins-base' 'gst-plugins-good' 'mpv'
   'libkeybinder3' 'libpulse' 'alsa-lib' 'xdg-user-dirs'
 )
 optdepends=('kwallet: secret storage on KDE' 'gnome-keyring: secret storage on GNOME')

@@ -123,7 +123,7 @@ jobs:
           pacman -Syu --noconfirm --needed \
             git curl unzip zip which xz clang cmake ninja pkgconf rustup \
             gtk3 util-linux-libs jsoncpp libsecret rhash openssl webkit2gtk-4.1 \
-            gstreamer gst-plugins-base gst-plugins-good libkeybinder3 \
+            gstreamer gst-plugins-base gst-plugins-good libkeybinder3 mpv libepoxy \
             libpulse alsa-lib libx11 libxcb libxrandr libxcomposite \
             libxdamage libxrender libxtst libxi mesa xdg-user-dirs
           git config --global --add safe.directory '*'
