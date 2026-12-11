@@ -85,7 +85,7 @@ class SettingsView extends StatelessWidget {
               child: Padding(
                 padding: const .fromLTRB(8, 0, 8, 8),
                 child: ListView(
-                  key: const Key('SettingsListViewContent'),
+                  key: const PageStorageKey('SettingsListViewContent'),
                   children: <Widget>[
                     const SettingsSearch(),
                     FutureBuilder<Profile>(

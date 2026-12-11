@@ -7,30 +7,56 @@ class ChatDrafts extends ChangeNotifier {
   final SharedPreferences _preferences;
   final _pending = <String, String>{};
   final _timers = <String, Timer>{};
+  final _migratingLegacyKeys = <String>{};
 
   ChatDrafts(this._preferences);
 
-  String? textFor(String roomId) =>
-      _pending[roomId] ?? _preferences.getString('draft_$roomId');
+  String _key(String userId, String roomId) =>
+      'draft_by_account_${Uri.encodeComponent(userId)}/$roomId';
 
-  bool hasDraft(String roomId) => textFor(roomId)?.trim().isNotEmpty ?? false;
+  String? textFor(String userId, String roomId) {
+    final key = _key(userId, roomId);
+    final text = _pending[key] ?? _preferences.getString(key);
+    if (text != null) return text;
 
-  void update(String roomId, String text) {
-    final hadDraft = hasDraft(roomId);
-    _pending[roomId] = text;
-    _timers[roomId]?.cancel();
-    _timers[roomId] = Timer(
-      const Duration(milliseconds: 500),
-      () => _persist(roomId),
-    );
-    if (hadDraft != hasDraft(roomId)) notifyListeners();
+    // Legacy drafts have no owner. The first lookup claims the draft.
+    final legacyKey = 'draft_$roomId';
+    final legacyText = _preferences.getString(legacyKey);
+    if (legacyText == null || !_migratingLegacyKeys.add(legacyKey)) return null;
+
+    unawaited(_migrate(legacyKey, key, legacyText));
+    return legacyText;
   }
 
-  void _persist(String roomId) {
-    _timers.remove(roomId)?.cancel();
-    final text = _pending.remove(roomId);
+  Future<void> _migrate(String legacyKey, String key, String text) async {
+    try {
+      if (await _preferences.setString(key, text)) {
+        await _preferences.remove(legacyKey);
+      }
+    } finally {
+      _migratingLegacyKeys.remove(legacyKey);
+    }
+  }
+
+  bool hasDraft(String userId, String roomId) =>
+      textFor(userId, roomId)?.trim().isNotEmpty ?? false;
+
+  void update(String userId, String roomId, String text) {
+    final hadDraft = hasDraft(userId, roomId);
+    final key = _key(userId, roomId);
+    _pending[key] = text;
+    _timers[key]?.cancel();
+    _timers[key] = Timer(
+      const Duration(milliseconds: 500),
+      () => _persist(key),
+    );
+    if (hadDraft != text.trim().isNotEmpty) notifyListeners();
+  }
+
+  void _persist(String key) {
+    _timers.remove(key)?.cancel();
+    final text = _pending.remove(key);
     if (text == null) return;
-    final key = 'draft_$roomId';
     unawaited(
       text.isEmpty
           ? _preferences.remove(key)
@@ -40,8 +66,8 @@ class ChatDrafts extends ChangeNotifier {
 
   @override
   void dispose() {
-    for (final roomId in _pending.keys.toList()) {
-      _persist(roomId);
+    for (final key in _pending.keys.toList()) {
+      _persist(key);
     }
     super.dispose();
   }

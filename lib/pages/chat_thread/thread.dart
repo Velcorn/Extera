@@ -21,6 +21,13 @@ class ThreadPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Matrix.of(context).activeClientChanges,
+      builder: _buildThread,
+    );
+  }
+
+  Widget _buildThread(BuildContext context, Widget? child) {
     final client = Matrix.of(context).client;
     final room = client.getRoomById(roomId);
     if (room == null) {
@@ -38,7 +45,7 @@ class ThreadPage extends StatelessWidget {
     final thread = room.threads[threadRootEventId];
 
     return ChatPageWithRoom(
-      key: Key('chat_page_${roomId}_${threadRootEventId}_$eventId'),
+      key: ValueKey((room.client, roomId, threadRootEventId, eventId)),
       room: room,
       thread: thread,
       shareItems: shareItems,

@@ -23,14 +23,27 @@ import 'package:extera_next/widgets/future_loading_dialog.dart';
 import '../../widgets/matrix.dart';
 import 'settings_view.dart';
 
-class Settings extends StatefulWidget {
+class Settings extends StatelessWidget {
   const Settings({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final matrix = Matrix.of(context);
+    return ListenableBuilder(
+      listenable: matrix.activeClientChanges,
+      builder: (context, _) => _AccountSettings(key: ObjectKey(matrix.client)),
+    );
+  }
+}
+
+class _AccountSettings extends StatefulWidget {
+  const _AccountSettings({super.key});
 
   @override
   SettingsController createState() => SettingsController();
 }
 
-class SettingsController extends State<Settings> {
+class SettingsController extends State<_AccountSettings> {
   Future<String?>? aboutFuture;
   bool isQueryingAbout = false;
 
@@ -438,6 +451,7 @@ class SettingsController extends State<Settings> {
   }
 
   void checkBootstrap() async {
+    if (!mounted) return;
     final client = Matrix.of(context).client;
     if (!client.encryptionEnabled) return;
     await client.accountDataLoading;
@@ -452,6 +466,7 @@ class SettingsController extends State<Settings> {
         client.encryption?.crossSigning.enabled == false ||
         crossSigning == false;
     final isUnknownSession = client.isUnknownSession;
+    if (!mounted) return;
     setState(() {
       showChatBackupBanner = needsBootstrap || isUnknownSession;
     });

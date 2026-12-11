@@ -46,7 +46,10 @@ bool _appLockAvailable(BuildContext context) =>
 
 List<SettingsSearchEntry> settingsSearchEntries(BuildContext context) {
   final l10n = L10n.of(context);
-  final homeserver = Matrix.of(context).client.userID?.domain ?? 'homeserver';
+  final homeserver = Matrix.of(context).client.userID?.domain;
+  final aboutHomeserver = homeserver == null
+      ? l10n.homeserver
+      : l10n.aboutHomeserver(homeserver);
   return [
     SettingsSearchEntry(
       'style',
@@ -463,8 +466,8 @@ List<SettingsSearchEntry> settingsSearchEntries(BuildContext context) {
     SettingsSearchEntry(
       'homeserver',
       'homeserver',
-      l10n.aboutHomeserver(homeserver),
-      l10n.aboutHomeserver(homeserver),
+      aboutHomeserver,
+      aboutHomeserver,
     ),
   ];
 }

@@ -284,7 +284,7 @@ class _ChatListItemState extends State<ChatListItem> {
               children: <Widget>[
                 if (widget.room.membership == Membership.join &&
                     !widget.room.isSpace)
-                  ChatDraftBadge(widget.room.id),
+                  ChatDraftBadge(widget.room),
                 if (typingText.isEmpty &&
                     ownMessage &&
                     widget.room.lastEvent?.status.isSending == true) ...[

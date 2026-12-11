@@ -1,15 +1,28 @@
 import 'dart:io';
 
+import 'package:path/path.dart' as p;
+
+import 'package:extera_next/config/app_config.dart';
 import 'package:extera_next/utils/platform_infos.dart';
 
 String getDownloadsDirectory() {
+  final String baseDirectory;
   if (PlatformInfos.isAndroid) {
-    return "/sdcard/Download/Extera";
+    baseDirectory = '/sdcard/Download';
   } else if (PlatformInfos.isLinux) {
-    return "${Platform.environment['HOME']}/Downloads/Extera";
+    baseDirectory = "${Platform.environment['HOME']}/Downloads";
   } else if (PlatformInfos.isWindows) {
-    return "${Platform.environment['USERPROFILE']}\\Downloads\\Extera";
+    baseDirectory = "${Platform.environment['USERPROFILE']}\\Downloads";
+  } else {
+    return '';
   }
 
-  return "";
+  final directory = p.join(baseDirectory, AppConfig.applicationName);
+  final legacyDirectory = p.join(baseDirectory, 'Extera');
+  if (directory != legacyDirectory &&
+      !Directory(directory).existsSync() &&
+      Directory(legacyDirectory).existsSync()) {
+    return legacyDirectory;
+  }
+  return directory;
 }

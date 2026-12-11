@@ -72,7 +72,7 @@ class _ChatQuickSwitcherShortcutState extends State<ChatQuickSwitcherShortcut> {
     };
     _isOpen = true;
     try {
-      final room = await showDialog<Room>(
+      final selected = await showDialog<Room>(
         context: context,
         builder: (context) => ChatQuickSwitcher(
           rooms: rooms.keys.toList(),
@@ -80,7 +80,9 @@ class _ChatQuickSwitcherShortcutState extends State<ChatQuickSwitcherShortcut> {
           onOpen: (option) => _closeDialog(context, rooms[option]),
         ),
       );
-      if (!mounted || room == null || !room.client.isLogged()) return;
+      if (!mounted || selected == null || !selected.client.isLogged()) return;
+      final room = selected.client.getRoomById(selected.id);
+      if (room == null || !_canOpenRoom(room)) return;
       if (matrix.client != room.client) matrix.setActiveClient(room.client);
       context.go('/rooms/${Uri.encodeComponent(room.id)}');
     } finally {

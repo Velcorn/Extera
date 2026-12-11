@@ -79,6 +79,13 @@ class ChatPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Matrix.of(context).activeClientChanges,
+      builder: _buildChat,
+    );
+  }
+
+  Widget _buildChat(BuildContext context, Widget? child) {
     final room = Matrix.of(context).client.getRoomById(roomId);
     if (room == null) {
       return Scaffold(
@@ -93,7 +100,7 @@ class ChatPage extends StatelessWidget {
     }
 
     return ChatPageWithRoom(
-      key: Key('chat_page_${roomId}_$eventId'),
+      key: ValueKey((room.client, roomId, eventId)),
       room: room,
       shareItems: shareItems,
       eventId: eventId,
@@ -508,11 +515,19 @@ class ChatController extends State<ChatPageWithRoom>
   }
 
   void _loadDraft() {
-    final draft = Matrix.of(context).chatDrafts.textFor(roomId);
+    final userId = widget.room.client.userID;
+    if (userId == null) return;
+    final draft = Matrix.of(context).chatDrafts.textFor(userId, roomId);
     if (draft != null && draft.isNotEmpty) {
       sendController.text = draft;
       _inputTextIsEmpty = false;
     }
+  }
+
+  void _updateDraft(String text) {
+    final userId = widget.room.client.userID;
+    if (userId == null) return;
+    Matrix.of(context).chatDrafts.update(userId, roomId, text);
   }
 
   void _shareItems([_]) async {
@@ -597,7 +612,7 @@ class ChatController extends State<ChatPageWithRoom>
       'modern' => .modern,
       _ => .bubbles,
     };
-    sendingClient = Matrix.of(context).client;
+    sendingClient = widget.room.client;
     readMarkerEventId = room.hasNewMessages ? room.fullyRead : '';
     WidgetsBinding.instance.addObserver(this);
     _tryLoadTimeline();
@@ -997,7 +1012,7 @@ class ChatController extends State<ChatPageWithRoom>
       threadLastEventId:
           thread?.lastEvent?.eventId ?? thread?.rootEvent.eventId,
     );
-    Matrix.of(context).chatDrafts.update(roomId, pendingText);
+    _updateDraft(pendingText);
     sendController.value = TextEditingValue(
       text: pendingText,
       selection: const TextSelection.collapsed(offset: 0),
@@ -2285,7 +2300,7 @@ class ChatController extends State<ChatPageWithRoom>
         }
       }
     }
-    if (editEvent == null) Matrix.of(context).chatDrafts.update(roomId, text);
+    if (editEvent == null) _updateDraft(text);
     if (shouldSendTypingNotifications(room.client, roomId)) {
       typingCoolDown?.cancel();
       typingCoolDown = Timer(const Duration(seconds: 2), () {

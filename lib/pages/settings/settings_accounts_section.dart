@@ -93,7 +93,11 @@ class SettingsAccountsSection extends StatelessWidget {
           trailing: isActive ? const Icon(Icons.check) : null,
           onTap: isActive
               ? null
-              : () => ChatListController.switchAccount(context, client),
+              : () => ChatListController.switchAccount(
+                  context,
+                  client,
+                  goToRooms: false,
+                ),
         );
       },
     );

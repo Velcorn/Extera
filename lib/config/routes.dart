@@ -729,12 +729,23 @@ abstract class AppRoutes {
         child: child,
       );
     }
-    return FluffyThemes.isColumnMode(context)
-        ? noTransitionPageBuilder(context, state, child)
-        : MaterialPage(
-            key: state.pageKey,
-            restorationId: state.pageKey.value,
-            child: child,
-          );
+    if (FluffyThemes.isColumnMode(context)) {
+      if (state.path != null &&
+          state.matchedLocation.startsWith('/rooms/settings/')) {
+        final matrix = Matrix.of(context);
+        child = ListenableBuilder(
+          listenable: matrix.activeClientChanges,
+          builder: (context, child) =>
+              KeyedSubtree(key: ObjectKey(matrix.client), child: child!),
+          child: child,
+        );
+      }
+      return noTransitionPageBuilder(context, state, child);
+    }
+    return MaterialPage(
+      key: state.pageKey,
+      restorationId: state.pageKey.value,
+      child: child,
+    );
   }
 }

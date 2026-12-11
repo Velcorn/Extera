@@ -29,6 +29,10 @@ class _Client extends Fake implements Client {
 
   @override
   bool isLogged() => true;
+
+  @override
+  Room? getRoomById(String roomId) =>
+      rooms.where((room) => room.id == roomId).firstOrNull;
 }
 
 class _Room extends Fake implements Room {
@@ -164,6 +168,15 @@ void main() {
       expect(find.text('Unsent draft'), findsOneWidget);
       expect(matrix.client, same(current));
 
+      await _pressShortcut(tester, modifier);
+      other.rooms.remove(room);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.byType(ChatQuickSwitcher), findsNothing);
+      expect(find.text('Unsent draft'), findsOneWidget);
+      expect(matrix.client, same(current));
+
+      other.rooms.add(room);
       await _pressShortcut(tester, modifier);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();

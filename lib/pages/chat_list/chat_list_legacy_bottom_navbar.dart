@@ -9,7 +9,6 @@ import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/pages/chat_list/chat_list.dart';
 import 'package:extera_next/pages/chat_list/own_avatar.dart';
 import 'package:extera_next/widgets/unread_rooms_badge.dart';
-import '../../widgets/matrix.dart';
 
 class ChatListLegacyBottomNavbar extends StatefulWidget {
   final ChatListController controller;
@@ -25,25 +24,6 @@ class _ChatListLegacyBottomNavbarState
     extends State<ChatListLegacyBottomNavbar> {
   ChatListController get _c => widget.controller;
 
-  List<Room> spaces = [];
-  Map<String, Room> spaceDelegateCandidates = {};
-
-  @override
-  void initState() {
-    final client = Matrix.of(context).client;
-
-    spaces = client.rooms.where((r) => r.isSpace).toList();
-    for (final space in spaces) {
-      for (final spaceChild in space.spaceChildren) {
-        final roomId = spaceChild.roomId;
-        if (roomId == null) continue;
-        spaceDelegateCandidates[roomId] = space;
-      }
-    }
-
-    super.initState();
-  }
-
   @override
   Widget build(BuildContext context) {
     final filters = [
@@ -53,7 +33,7 @@ class _ChatListLegacyBottomNavbarState
         ActiveFilter.allChats,
       if (AppSettings.separateChatTypes.value) ActiveFilter.groups,
       if (_c.showUnreadTab) ActiveFilter.unread,
-      if (spaceDelegateCandidates.isNotEmpty &&
+      if (_c.spaceDelegateCandidates.isNotEmpty &&
           !_c.bottomNavigationActions &&
           !_c.widget.displayNavigationRail &&
           !AppSettings.displayNavigationRail.value &&

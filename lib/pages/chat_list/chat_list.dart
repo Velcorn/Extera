@@ -121,17 +121,16 @@ class ChatListController extends State<ChatList>
   bool _startupFilterPending = false;
   bool? _wasUnreadTabVisible;
 
-  bool _hasUnreadRooms({bool includeInvites = false}) => visibleClients.any(
-    (client) => client.rooms.any(
-      (room) =>
-          (includeInvites ? room.isUnreadOrInvited : room.isUnread) &&
-          !room.isHiddenBySoftIgnore,
-    ),
-  );
+  Iterable<Room> get _visibleRooms => visibleClients
+      .expand((client) => client.rooms)
+      .where((room) => !room.isHiddenBySoftIgnore);
+
+  Iterable<Room> get unreadRooms =>
+      _visibleRooms.where((room) => room.isUnread);
 
   bool get showUnreadTab =>
       !AppSettings.hideEmptyUnreadTab.value ||
-      _hasUnreadRooms(includeInvites: true);
+      _visibleRooms.any((room) => room.isUnreadOrInvited);
 
   void _fallbackFromEmptyUnread() {
     if (activeFilter != .unread || showUnreadTab) return;
@@ -145,7 +144,11 @@ class ChatListController extends State<ChatList>
 
   void setActiveSpace(String spaceId) async {
     _startupFilterPending = false;
-    await Matrix.of(context).client.getRoomById(spaceId)!.postLoad();
+    final client = Matrix.of(context).client;
+    final room = client.getRoomById(spaceId);
+    if (room == null) return;
+    await room.postLoad();
+    if (!mounted || Matrix.of(context).client != client) return;
 
     setState(() {
       _cachedFilteredRooms = null;
@@ -585,9 +588,12 @@ class ChatListController extends State<ChatList>
   void _onAnyClientRoomUpdate(SyncUpdate _) {
     _cachedFilteredRooms = null;
     _cachedSpaces = null;
+    _cachedSpacesIds = null;
+    _cachedSpaceDelegateCandidates = null;
     if (mounted &&
-        AppSettings.hideEmptyUnreadTab.value &&
-        _wasUnreadTabVisible != showUnreadTab) {
+        ((activeFilter == .unread && newChatInAppBar) ||
+            (AppSettings.hideEmptyUnreadTab.value &&
+                _wasUnreadTabVisible != showUnreadTab))) {
       setState(_fallbackFromEmptyUnread);
     }
   }
@@ -1131,7 +1137,7 @@ class ChatListController extends State<ChatList>
       for (final client in clients) ?client.roomsLoading,
     ]);
     if (!mounted || !_startupFilterPending) return;
-    if (!_hasUnreadRooms() && activeClient.prevBatch == null) {
+    if (unreadRooms.isEmpty && activeClient.prevBatch == null) {
       await activeClient.onSyncStatus.stream.firstWhere(
         (status) => status.status == SyncStatus.finished,
       );
@@ -1141,7 +1147,7 @@ class ChatListController extends State<ChatList>
     if (!AppSettings.startInUnread.value ||
         !_isRoomsLanding(router.routeInformationProvider.value.uri) ||
         activeTag != null ||
-        !_hasUnreadRooms()) {
+        unreadRooms.isEmpty) {
       return;
     }
     setState(() {
@@ -1220,9 +1226,7 @@ class ChatListController extends State<ChatList>
       AppSettings.useLegacyChatListAppBar.value && !bottomNavigationActions;
 
   Future<void> markAllAsRead() async {
-    final rooms = Matrix.of(
-      context,
-    ).client.rooms.where((room) => room.isUnread).toList();
+    final rooms = unreadRooms.toList();
     await showFutureLoadingDialog(
       context: context,
       future: () => Future.wait(rooms.map(_markRoomAsRead)),
@@ -1261,9 +1265,13 @@ class ChatListController extends State<ChatList>
     AppSettings.chatFilter.setItem(filter == .tag ? tag! : filter.name);
   }
 
-  static void switchAccount(BuildContext context, Client client) {
+  static void switchAccount(
+    BuildContext context,
+    Client client, {
+    bool goToRooms = true,
+  }) {
     Matrix.of(context).setActiveClient(client);
-    context.go('/rooms');
+    if (goToRooms) context.go('/rooms');
   }
 
   void setActiveClient(Client client) {
