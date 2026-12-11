@@ -43,7 +43,7 @@ void main() {
     },
   );
 
-  test('a verified peer reaction and reply cover only their targets', () {
+  test('only reactions and replies from the unverified peer count', () {
     final raw = [
       _event(
         'reaction',
@@ -62,6 +62,14 @@ void main() {
           },
         },
       ),
+      _event(
+        'non-peer reaction',
+        sender: '@other:example.org',
+        type: EventTypes.Reaction,
+        content: {
+          'm.relates_to': {'rel_type': 'm.annotation', 'event_id': 'between'},
+        },
+      ),
       _event('reacted'),
       _event('between'),
       _event('replied'),
@@ -69,12 +77,7 @@ void main() {
     ];
 
     expect(
-      readMessageIds(
-        raw,
-        senderId: _own,
-        receiptEventIds: {},
-        verifiedPeerId: _peer,
-      ),
+      readMessageIds(raw, senderId: _own, receiptEventIds: {}, peerId: _peer),
       {'reacted', 'replied'},
     );
     expect(readMessageIds(raw, senderId: _own, receiptEventIds: {}), isEmpty);
@@ -117,12 +120,7 @@ void main() {
       _event('target'),
     ];
     expect(
-      readMessageIds(
-        raw,
-        senderId: _own,
-        receiptEventIds: {},
-        verifiedPeerId: _peer,
-      ),
+      readMessageIds(raw, senderId: _own, receiptEventIds: {}, peerId: _peer),
       isEmpty,
     );
   });

@@ -9,11 +9,9 @@ import 'package:extera_next/pages/chat/chat.dart';
 import 'package:extera_next/utils/date_time_extension.dart';
 import 'package:extera_next/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:extera_next/utils/matrix_sdk_extensions/room_verified_extension.dart';
-import 'package:extera_next/utils/room_bridge.dart';
 import 'package:extera_next/utils/stream_extension.dart';
 import 'package:extera_next/utils/sync_status_localization.dart';
 import 'package:extera_next/widgets/avatar.dart';
-import 'package:extera_next/widgets/bridge_label.dart';
 import 'package:extera_next/widgets/overflow_marquee.dart';
 import 'package:extera_next/widgets/presence_builder.dart';
 
@@ -90,7 +88,6 @@ class ChatAppBarTitle extends StatelessWidget {
         style: TextStyle(color: Theme.of(context).colorScheme.tertiary),
       );
     }
-    final bridgeLabel = room.bridgeLabel;
     final centerTitle = AppSettings.enableAppBarCenterTitle.value;
 
     return InkWell(
@@ -160,11 +157,6 @@ class ChatAppBarTitle extends StatelessWidget {
                         style: const TextStyle(fontSize: 16),
                       ),
                     ),
-                    if (bridgeLabel != null)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 6),
-                        child: BridgeLabel(bridgeLabel),
-                      ),
                   ],
                 ),
                 StreamBuilder(
@@ -257,28 +249,15 @@ class ChatAppBarTitle extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              controller.thread == null
-                                  ? room.getLocalizedDisplayname(
-                                      MatrixLocals(L10n.of(context)),
-                                    )
-                                  : '${controller.thread!.rootEvent.senderFromMemoryOrFallback.displayName ?? controller.thread!.rootEvent.senderId}: ${controller.thread!.rootEvent.text}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 16),
-                            ),
-                          ),
-                          if (bridgeLabel != null)
-                            Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                start: 6,
-                              ),
-                              child: BridgeLabel(bridgeLabel),
-                            ),
-                        ],
+                      Text(
+                        controller.thread == null
+                            ? room.getLocalizedDisplayname(
+                                MatrixLocals(L10n.of(context)),
+                              )
+                            : '${controller.thread!.rootEvent.senderFromMemoryOrFallback.displayName ?? controller.thread!.rootEvent.senderId}: ${controller.thread!.rootEvent.text}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 16),
                       ),
                       StreamBuilder(
                         stream: room.client.onSyncStatus.stream,

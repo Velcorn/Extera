@@ -344,10 +344,15 @@ class ChatInputRow extends StatelessWidget {
                                   ? L10n.of(context).videoNote
                                   : L10n.of(context).voiceMessage,
                               onPressed: () {
+                                if (!PlatformInfos.isMobile) {
+                                  recordingViewModel.startRecording(
+                                    controller.room,
+                                  );
+                                  return;
+                                }
                                 // On tap: show tip and toggle mode if video notes enabled
                                 final videoNotesEnabled =
-                                    AppSettings.enableVideoNotes.value &&
-                                    PlatformInfos.isMobile;
+                                    AppSettings.enableVideoNotes.value;
                                 if (videoNotesEnabled) {
                                   final newMode =
                                       recordingViewModel.recordingMode ==
@@ -394,25 +399,29 @@ class ChatInputRow extends StatelessWidget {
                                   );
                                 }
                               },
-                              onLongPress: () {
-                                if (recordingViewModel.recordingMode ==
-                                    RecordingMode.video) {
-                                  // Open full-screen video note dialog
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      fullscreenDialog: true,
-                                      builder: (_) => VideoNoteRecordingDialog(
-                                        room: controller.room,
-                                        onVideoSend: controller.onVideoNoteSend,
-                                      ),
-                                    ),
-                                  );
-                                } else {
-                                  recordingViewModel.startRecording(
-                                    controller.room,
-                                  );
-                                }
-                              },
+                              onLongPress: !PlatformInfos.isMobile
+                                  ? null
+                                  : () {
+                                      if (recordingViewModel.recordingMode ==
+                                          RecordingMode.video) {
+                                        // Open full-screen video note dialog
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            fullscreenDialog: true,
+                                            builder: (_) =>
+                                                VideoNoteRecordingDialog(
+                                                  room: controller.room,
+                                                  onVideoSend: controller
+                                                      .onVideoNoteSend,
+                                                ),
+                                          ),
+                                        );
+                                      } else {
+                                        recordingViewModel.startRecording(
+                                          controller.room,
+                                        );
+                                      }
+                                    },
                               style: IconButton.styleFrom(
                                 foregroundColor: theme.colorScheme.primary,
                               ),

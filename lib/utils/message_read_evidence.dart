@@ -6,7 +6,7 @@ Set<String> readMessageIds(
   Iterable<Event> timeline, {
   required String senderId,
   required Set<String> receiptEventIds,
-  String? verifiedPeerId,
+  String? peerId,
 }) {
   final ownMessages = <String>{};
   final readMessages = <String>{};
@@ -19,7 +19,7 @@ Set<String> readMessageIds(
       if (reachedReceipt) readMessages.add(event.eventId);
       continue;
     }
-    if (event.senderId != verifiedPeerId || event.redacted) continue;
+    if (event.senderId != peerId || event.redacted) continue;
 
     final target = switch (event.type) {
       EventTypes.Reaction

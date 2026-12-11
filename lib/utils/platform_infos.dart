@@ -34,7 +34,7 @@ abstract class PlatformInfos {
   static bool get supportsSpellCheck => isMobile;
 
   /// Web could also record in theory but currently only wav which is too large
-  static bool get platformCanRecord => (isMobile || isMacOS);
+  static bool get platformCanRecord => isMobile || isDesktop;
 
   static String get clientName =>
       '${AppConfig.applicationName} ${isWeb ? 'web' : Platform.operatingSystem}${kReleaseMode ? '' : 'Debug'}';

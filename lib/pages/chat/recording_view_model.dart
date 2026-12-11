@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
@@ -41,6 +42,7 @@ class RecordingViewModelState extends State<RecordingViewModel>
 
   // Audio recording
   AudioRecorder? _audioRecorder;
+  bool _isStartingAudio = false;
   final List<double> amplitudeTimeline = [];
 
   // Video recording
@@ -80,7 +82,7 @@ class RecordingViewModelState extends State<RecordingViewModel>
   }
 
   void setRecordingMode(RecordingMode mode) {
-    if (!isRecording) {
+    if (!isRecording && !_isStartingAudio) {
       setState(() {
         _recordingMode = mode;
       });
@@ -98,41 +100,29 @@ class RecordingViewModelState extends State<RecordingViewModel>
   }
 
   Future<void> _startAudioRecording(Room room) async {
-    room.client.getConfig(); // Preload server file configuration.
-    if (PlatformInfos.isAndroid) {
-      final info = await DeviceInfoPlugin().androidInfo;
-      if (info.version.sdkInt < 19) {
-        showOkAlertDialog(
-          context: context,
-          title: L10n.of(context).unsupportedAndroidVersion,
-          message: L10n.of(context).unsupportedAndroidVersionLong,
-          okLabel: L10n.of(context).close,
-        );
-        return;
-      }
-    }
-
-    if (await AudioRecorder().hasPermission() == false) return;
-
-    final audioRecorder = _audioRecorder ??= AudioRecorder();
-    setState(() {});
-
+    if (_isStartingAudio || isRecording) return;
+    _isStartingAudio = true;
+    AudioRecorder? audioRecorder;
+    var wakelockEnabled = false;
     try {
-      final codec = kIsWeb
-          ? AudioEncoder.wav
-          : await audioRecorder.isEncoderSupported(AudioEncoder.opus)
-          ? AudioEncoder.opus
-          : AudioEncoder.aacLc;
-      fileName =
-          'voice_message_${DateTime.now().millisecondsSinceEpoch}.${codec.fileExtension}';
-      String? path;
-      if (!kIsWeb) {
-        final tempDir = await getTemporaryDirectory();
-        path = path_lib.join(tempDir.path, fileName);
+      if (PlatformInfos.isAndroid) {
+        final info = await DeviceInfoPlugin().androidInfo;
+        if (!mounted) return;
+        if (info.version.sdkInt < 19) {
+          showOkAlertDialog(
+            context: context,
+            title: L10n.of(context).unsupportedAndroidVersion,
+            message: L10n.of(context).unsupportedAndroidVersionLong,
+            okLabel: L10n.of(context).close,
+          );
+          return;
+        }
       }
 
-      final result = await audioRecorder.hasPermission();
-      if (result != true) {
+      audioRecorder = AudioRecorder();
+      final hasPermission = await audioRecorder.hasPermission();
+      if (!mounted) return;
+      if (!hasPermission) {
         showOkAlertDialog(
           context: context,
           title: L10n.of(context).oopsSomethingWentWrong,
@@ -140,7 +130,21 @@ class RecordingViewModelState extends State<RecordingViewModel>
         );
         return;
       }
-      await WakelockPlus.enable();
+      room.client.getConfig().ignore(); // Preload server file configuration.
+
+      final codec = await _selectAudioEncoder(audioRecorder);
+      final name =
+          'voice_message_${DateTime.now().millisecondsSinceEpoch}.${codec.fileExtension}';
+      final path = kIsWeb
+          ? ''
+          : path_lib.join((await getTemporaryDirectory()).path, name);
+      if (!mounted) return;
+      // The Linux screen-inhibit portal is optional and can reject requests.
+      if (!PlatformInfos.isLinux) {
+        await WakelockPlus.enable();
+        wakelockEnabled = true;
+        if (!mounted) return;
+      }
 
       await audioRecorder.start(
         RecordConfig(
@@ -152,19 +156,70 @@ class RecordingViewModelState extends State<RecordingViewModel>
           noiseSuppress: AppSettings.audioRecordingNoiseSuppress.value,
           encoder: codec,
         ),
-        path: path ?? '',
+        path: path,
       );
-      setState(() => duration = Duration.zero);
+      if (!mounted) return;
+      setState(() {
+        _audioRecorder = audioRecorder;
+        fileName = name;
+        duration = Duration.zero;
+      });
       _subscribeAudio();
     } catch (e, s) {
       Logs().w('Unable to start voice message recording', e, s);
-      showOkAlertDialog(
-        context: context,
-        title: L10n.of(context).oopsSomethingWentWrong,
-        message: e.toString(),
-      );
-      setState(_reset);
+      if (mounted) {
+        showOkAlertDialog(
+          context: context,
+          title: L10n.of(context).oopsSomethingWentWrong,
+          message: e.toString(),
+        );
+      }
+    } finally {
+      try {
+        if (_audioRecorder == null) {
+          await audioRecorder?.dispose();
+          if (wakelockEnabled) await WakelockPlus.disable();
+        }
+      } catch (e, s) {
+        Logs().w('Unable to clean up voice message recording', e, s);
+      } finally {
+        _isStartingAudio = false;
+      }
     }
+  }
+
+  Future<AudioEncoder> _selectAudioEncoder(AudioRecorder recorder) async {
+    if (kIsWeb) return AudioEncoder.wav;
+    if (PlatformInfos.isLinux) {
+      // record_linux starts FFmpeg asynchronously and reports codec support
+      // without checking which encoders are actually installed.
+      final encoders = await Process.run('ffmpeg', [
+        '-hide_banner',
+        '-encoders',
+      ]);
+      if (encoders.exitCode != 0) {
+        throw StateError('Unable to query FFmpeg audio encoders.');
+      }
+      final source = await Process.run('pactl', ['get-default-source']);
+      if (source.exitCode != 0 || (source.stdout as String).trim().isEmpty) {
+        throw StateError('No default microphone is available.');
+      }
+      return RegExp(
+                r'^\s*A\S*\s+libopus\s',
+                multiLine: true,
+              ).hasMatch(encoders.stdout as String) &&
+              await recorder.isEncoderSupported(AudioEncoder.opus)
+          ? AudioEncoder.opus
+          : AudioEncoder.wav;
+    }
+    // record_windows can detect Opus but cannot create its output media type.
+    if (!PlatformInfos.isWindows &&
+        await recorder.isEncoderSupported(AudioEncoder.opus)) {
+      return AudioEncoder.opus;
+    }
+    return await recorder.isEncoderSupported(AudioEncoder.aacLc)
+        ? AudioEncoder.aacLc
+        : AudioEncoder.wav;
   }
 
   void _subscribeAudio() {
@@ -172,7 +227,10 @@ class RecordingViewModelState extends State<RecordingViewModel>
     _recorderSubscription = Timer.periodic(const Duration(milliseconds: 100), (
       _,
     ) async {
-      final amplitude = await _audioRecorder!.getAmplitude();
+      final recorder = _audioRecorder;
+      if (recorder == null) return;
+      final amplitude = await recorder.getAmplitude();
+      if (!mounted || _audioRecorder != recorder) return;
       var value = 100 + amplitude.current * 2;
       value = value < 1 ? 1 : value;
       amplitudeTimeline.add(value);
@@ -368,8 +426,7 @@ class RecordingViewModelState extends State<RecordingViewModel>
     WakelockPlus.disable();
     _recorderSubscription?.cancel();
 
-    // Audio cleanup
-    _audioRecorder?.stop();
+    _audioRecorder?.dispose().ignore();
     _audioRecorder = null;
 
     // Video cleanup

@@ -4,7 +4,6 @@ import 'package:matrix/matrix.dart';
 
 import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/utils/bridged_sender.dart';
-import 'package:extera_next/utils/matrix_sdk_extensions/room_verified_extension.dart';
 import 'package:extera_next/utils/message_read_evidence.dart';
 import 'package:extera_next/utils/room_bridge.dart';
 import '../config/app_config.dart';
@@ -98,11 +97,7 @@ extension RoomStatusExtension on Room {
       timeline.events,
       senderId: sender,
       receiptEventIds: receipts,
-      verifiedPeerId:
-          peer != null &&
-              !bots.contains(peer) &&
-              !isKnownBridgeBot(peer) &&
-              allUsersVerified
+      peerId: peer != null && !bots.contains(peer) && !isKnownBridgeBot(peer)
           ? peer
           : null,
     );
