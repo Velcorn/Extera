@@ -184,7 +184,7 @@ class _ChatListItemState extends State<ChatListItem> {
                               ),
                             ),
                             mxContent: space.avatar,
-                            client: widget.room.client,
+                            client: space.client,
                             size: Avatar.defaultSize * 0.4,
                             name: space.getLocalizedDisplayname(),
                             onTap: () => widget.onLongPress?.call(context),
