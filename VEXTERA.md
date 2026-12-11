@@ -74,6 +74,7 @@ The branding is applied at build time by `scripts/vextera/rebrand.sh`, so the
 sources stay identical to upstream. It sets the app id, name and icons, renames
 the app in all translations (invites still point to upstream Extera) and points
 the source, changelog, issues and update check links to this repo. Run it before building locally.
+The [Vextera privacy notice](VEXTERA_PRIVACY.md) is linked in branded builds.
 
 ## Patches for dependencies
 

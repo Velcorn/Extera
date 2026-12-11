@@ -19,6 +19,7 @@ import 'package:extera_next/widgets/mxc_image.dart';
 import 'package:extera_next/widgets/navigation_rail.dart';
 import '../../widgets/mxc_image_viewer.dart';
 import 'settings.dart';
+import 'settings_accounts_section.dart';
 
 class SettingsView extends StatelessWidget {
   final SettingsController controller;
@@ -297,6 +298,7 @@ class SettingsView extends StatelessWidget {
                         );
                       },
                     ),
+                    const SettingsAccountsSection(),
                     const SizedBox(height: 8),
                     Material(
                       color: theme.colorScheme.surfaceContainerHigh,
@@ -322,8 +324,6 @@ class SettingsView extends StatelessWidget {
                         },
                       ),
                     ),
-                    // with bottom navigation actions, the account menu of
-                    // the avatar only lists accounts, so these live here
                     if (AppSettings.bottomNavigationActions.value) ...[
                       const SizedBox(height: 8),
                       Material(

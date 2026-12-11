@@ -265,6 +265,7 @@ class ChatListController extends State<ChatList>
   Map<String, int> roomTags = {};
 
   StreamSubscription<SyncUpdate>? _onRoomTagUpdate;
+  late final Listenable _activeClientChanges;
 
   void _updateRoomTags([_]) {
     roomTags.clear();
@@ -610,6 +611,20 @@ class ChatListController extends State<ChatList>
         )
         .toList();
 
+    _activeClientChanges = Matrix.of(context).activeClientChanges
+      ..addListener(_onActiveClientChanged);
+    _listenForRoomTags();
+
+    if (roomTags.containsKey(AppSettings.chatFilter.value)) {
+      activeFilter = .tag;
+      activeTag = AppSettings.chatFilter.value;
+    }
+
+    super.initState();
+  }
+
+  void _listenForRoomTags() {
+    _onRoomTagUpdate?.cancel();
     _updateRoomTags();
     _onRoomTagUpdate = Matrix.of(context).client.onSync.stream
         .where(
@@ -624,17 +639,24 @@ class ChatListController extends State<ChatList>
               false,
         )
         .listen(_updateRoomTags);
+  }
 
-    if (roomTags.containsKey(AppSettings.chatFilter.value)) {
-      activeFilter = .tag;
-      activeTag = AppSettings.chatFilter.value;
-    }
-
-    super.initState();
+  void _onActiveClientChanged() {
+    setState(() {
+      _cachedFilteredRooms = null;
+      _cachedSpaces = null;
+      _cachedSpacesIds = null;
+      _cachedSpaceDelegateCandidates = null;
+      _activeSpaceId = null;
+      activeFilter = ActiveFilter.allChats;
+      activeTag = null;
+    });
+    _listenForRoomTags();
   }
 
   @override
   void dispose() {
+    _activeClientChanges.removeListener(_onActiveClientChanged);
     _intentDataStreamSubscription?.cancel();
     _intentFileStreamSubscription?.cancel();
     _intentUriStreamSubscription?.cancel();
@@ -1174,17 +1196,15 @@ class ChatListController extends State<ChatList>
     AppSettings.chatFilter.setItem(filter == .tag ? tag! : filter.name);
   }
 
-  void setActiveClient(Client client) {
+  static void switchAccount(BuildContext context, Client client) {
+    Matrix.of(context).setActiveClient(client);
     context.go('/rooms');
-    setState(() {
-      _cachedFilteredRooms = null;
-      _cachedSpaces = null;
-      _cachedSpacesIds = null;
-      activeFilter = ActiveFilter.allChats;
-      _activeSpaceId = null;
-      Matrix.of(context).setActiveClient(client);
-    });
-    // _clientStream.add(client);
+  }
+
+  void setActiveClient(Client client) {
+    final alreadyActive = client == Matrix.of(context).client;
+    switchAccount(context, client);
+    if (alreadyActive) _onActiveClientChanged();
   }
 
   void setActiveBundle(String bundle) {

@@ -7,7 +7,6 @@ import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/config/themes.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/pages/chat_list/chat_list.dart';
-import 'package:extera_next/pages/chat_list/client_chooser_button.dart';
 import 'package:extera_next/pages/chat_list/own_avatar.dart';
 import 'package:extera_next/widgets/unread_rooms_badge.dart';
 import '../../widgets/matrix.dart';
@@ -107,13 +106,7 @@ class _ChatListLegacyBottomNavbarState
             label: L10n.of(context).search,
           ),
           NavigationDestination(
-            icon: Builder(
-              builder: (context) => GestureDetector(
-                onLongPress: () =>
-                    ClientChooserButton(_c).showAccountMenu(context),
-                child: const OwnAvatar(size: 24),
-              ),
-            ),
+            icon: const OwnAvatar(size: 24),
             label: L10n.of(context).settings,
           ),
         ],

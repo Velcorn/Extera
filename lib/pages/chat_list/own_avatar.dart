@@ -12,15 +12,23 @@ class OwnAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final client = Matrix.of(context).client;
-    return FutureBuilder<Profile>(
-      future: client.fetchOwnProfile(),
-      builder: (context, snapshot) => Avatar(
-        mxContent: snapshot.data?.avatarUrl,
-        name: snapshot.data?.displayName ?? client.userID?.localpart,
-        size: size,
-        borderRadius: BorderRadius.circular(size / 2),
-      ),
+    final matrix = Matrix.of(context);
+    return ListenableBuilder(
+      listenable: matrix.activeClientChanges,
+      builder: (context, _) {
+        final client = matrix.client;
+        return FutureBuilder<Profile>(
+          key: ObjectKey(client),
+          future: client.fetchOwnProfile(),
+          builder: (context, snapshot) => Avatar(
+            mxContent: snapshot.data?.avatarUrl,
+            name: snapshot.data?.displayName ?? client.userID?.localpart,
+            size: size,
+            client: client,
+            borderRadius: BorderRadius.circular(size / 2),
+          ),
+        );
+      },
     );
   }
 }

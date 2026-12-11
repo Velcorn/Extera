@@ -4,7 +4,7 @@ import 'package:matrix/matrix.dart';
 
 import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/pages/download_manager/download_manager_view.dart';
-import 'package:extera_next/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
+import 'package:extera_next/utils/add_account.dart';
 import 'package:extera_next/widgets/avatar.dart';
 import 'package:extera_next/widgets/matrix.dart';
 import '../../utils/fluffy_share.dart';
@@ -15,10 +15,7 @@ class ClientChooserButton extends StatelessWidget {
 
   const ClientChooserButton(this.controller, {super.key});
 
-  List<PopupMenuEntry<Object>> _bundleMenuItems(
-    BuildContext context, {
-    bool accountsOnly = false,
-  }) {
+  List<PopupMenuEntry<Object>> _bundleMenuItems(BuildContext context) {
     final matrix = Matrix.of(context);
     final bundles = matrix.accountBundles.keys.toList()
       ..sort(
@@ -29,79 +26,77 @@ class ClientChooserButton extends StatelessWidget {
             : 1,
       );
     return <PopupMenuEntry<Object>>[
-      if (!accountsOnly) ...[
-        PopupMenuItem(
-          value: SettingsAction.newGroup,
-          child: Row(
-            children: [
-              const Icon(Icons.group_add_outlined),
-              const SizedBox(width: 18),
-              Text(L10n.of(context).createGroup),
-            ],
-          ),
+      PopupMenuItem(
+        value: SettingsAction.newGroup,
+        child: Row(
+          children: [
+            const Icon(Icons.group_add_outlined),
+            const SizedBox(width: 18),
+            Text(L10n.of(context).createGroup),
+          ],
         ),
-        PopupMenuItem(
-          value: SettingsAction.setStatus,
-          child: Row(
-            children: [
-              const Icon(Icons.edit_outlined),
-              const SizedBox(width: 18),
-              Text(L10n.of(context).setStatus),
-            ],
-          ),
+      ),
+      PopupMenuItem(
+        value: SettingsAction.setStatus,
+        child: Row(
+          children: [
+            const Icon(Icons.edit_outlined),
+            const SizedBox(width: 18),
+            Text(L10n.of(context).setStatus),
+          ],
         ),
-        PopupMenuItem(
-          value: SettingsAction.invite,
-          child: Row(
-            children: [
-              Icon(Icons.adaptive.share_outlined),
-              const SizedBox(width: 18),
-              Text(L10n.of(context).inviteContact),
-            ],
-          ),
+      ),
+      PopupMenuItem(
+        value: SettingsAction.invite,
+        child: Row(
+          children: [
+            Icon(Icons.adaptive.share_outlined),
+            const SizedBox(width: 18),
+            Text(L10n.of(context).inviteContact),
+          ],
         ),
-        PopupMenuItem(
-          value: SettingsAction.downloads,
-          child: Row(
-            children: [
-              const Icon(Icons.download_outlined),
-              const SizedBox(width: 18),
-              Text(L10n.of(context).downloads),
-            ],
-          ),
+      ),
+      PopupMenuItem(
+        value: SettingsAction.downloads,
+        child: Row(
+          children: [
+            const Icon(Icons.download_outlined),
+            const SizedBox(width: 18),
+            Text(L10n.of(context).downloads),
+          ],
         ),
-        PopupMenuItem(
-          value: SettingsAction.archive,
-          child: Row(
-            children: [
-              const Icon(Icons.archive_outlined),
-              const SizedBox(width: 18),
-              Text(L10n.of(context).archive),
-            ],
-          ),
+      ),
+      PopupMenuItem(
+        value: SettingsAction.archive,
+        child: Row(
+          children: [
+            const Icon(Icons.archive_outlined),
+            const SizedBox(width: 18),
+            Text(L10n.of(context).archive),
+          ],
         ),
-        PopupMenuItem(
-          value: SettingsAction.notifications,
-          child: Row(
-            children: [
-              const Icon(Icons.notifications_outlined),
-              const SizedBox(width: 18),
-              Text(L10n.of(context).notifications),
-            ],
-          ),
+      ),
+      PopupMenuItem(
+        value: SettingsAction.notifications,
+        child: Row(
+          children: [
+            const Icon(Icons.notifications_outlined),
+            const SizedBox(width: 18),
+            Text(L10n.of(context).notifications),
+          ],
         ),
-        PopupMenuItem(
-          value: SettingsAction.settings,
-          child: Row(
-            children: [
-              const Icon(Icons.settings_outlined),
-              const SizedBox(width: 18),
-              Text(L10n.of(context).settings),
-            ],
-          ),
+      ),
+      PopupMenuItem(
+        value: SettingsAction.settings,
+        child: Row(
+          children: [
+            const Icon(Icons.settings_outlined),
+            const SizedBox(width: 18),
+            Text(L10n.of(context).settings),
+          ],
         ),
-        const PopupMenuDivider(),
-      ],
+      ),
+      const PopupMenuDivider(),
       for (final bundle in bundles) ...[
         if (matrix.accountBundles[bundle]!.length != 1 ||
             matrix.accountBundles[bundle]!.single!.userID != bundle)
@@ -209,32 +204,7 @@ class ClientChooserButton extends StatelessWidget {
     );
   }
 
-  /// Opens a menu with only the accounts, anchored to the widget of [context],
-  /// e.g. on long press of the avatar in the bottom navigation bar. The other
-  /// entries are on the settings page in that layout.
-  Future<void> showAccountMenu(BuildContext context) async {
-    final box = context.findRenderObject() as RenderBox?;
-    final overlay =
-        Overlay.of(context).context.findRenderObject() as RenderBox?;
-    if (box == null || overlay == null) return;
-
-    final position = RelativeRect.fromRect(
-      Rect.fromPoints(
-        box.localToGlobal(Offset.zero, ancestor: overlay),
-        box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlay),
-      ),
-      Offset.zero & overlay.size,
-    );
-    final selected = await showMenu<Object>(
-      context: context,
-      position: position,
-      items: _bundleMenuItems(context, accountsOnly: true),
-    );
-    if (selected == null || !context.mounted) return;
-    _clientSelected(selected, context);
-  }
-
-  void _clientSelected(Object object, BuildContext context) async {
+  void _clientSelected(Object object, BuildContext context) {
     if (object is Client) {
       controller.setActiveClient(object);
     } else if (object is String) {
@@ -242,15 +212,7 @@ class ClientChooserButton extends StatelessWidget {
     } else if (object is SettingsAction) {
       switch (object) {
         case SettingsAction.addAccount:
-          final consent = await showOkCancelAlertDialog(
-            context: context,
-            title: L10n.of(context).addAccount,
-            message: L10n.of(context).enableMultiAccounts,
-            okLabel: L10n.of(context).next,
-            cancelLabel: L10n.of(context).cancel,
-          );
-          if (consent != OkCancelResult.ok) return;
-          context.go('/addaccount/sign_in');
+          addAccount(context);
           break;
         case SettingsAction.newGroup:
           context.go('/rooms/newgroup');

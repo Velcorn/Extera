@@ -64,6 +64,8 @@ class Matrix extends StatefulWidget {
 
 class MatrixState extends State<Matrix> with WidgetsBindingObserver {
   int _activeClient = -1;
+  final _activeClientChanges = ValueNotifier<Client?>(null);
+  Listenable get activeClientChanges => _activeClientChanges;
   String? activeBundle;
 
   SharedPreferences get store => widget.store;
@@ -98,6 +100,7 @@ class MatrixState extends State<Matrix> with WidgetsBindingObserver {
       _activeClient = i;
       AppSettings.selectedAccount.setItem(cl!.clientName);
       createVoipPlugin();
+      _activeClientChanges.value = cl;
     } else {
       Logs().w('Tried to set an unknown client ${cl!.userID} as active');
     }
@@ -477,6 +480,7 @@ class MatrixState extends State<Matrix> with WidgetsBindingObserver {
 
     linuxNotifications?.close();
     _cachedPasswordClearTimer?.cancel();
+    _activeClientChanges.dispose();
 
     super.dispose();
   }

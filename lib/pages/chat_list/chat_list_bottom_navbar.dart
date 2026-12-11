@@ -9,7 +9,6 @@ import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/config/themes.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/pages/chat_list/chat_list.dart';
-import 'package:extera_next/pages/chat_list/client_chooser_button.dart';
 import 'package:extera_next/pages/chat_list/own_avatar.dart';
 import 'package:extera_next/widgets/unread_rooms_badge.dart';
 import '../../widgets/matrix.dart';
@@ -153,8 +152,6 @@ class _ChatListBottomNavbarState extends State<ChatListBottomNavbar> {
             _NavbarActionItem(
               tooltip: L10n.of(context).settings,
               onTap: (context) => context.go('/rooms/settings'),
-              onLongPress: (context) =>
-                  ClientChooserButton(_c).showAccountMenu(context),
               child: const OwnAvatar(size: 22),
             ),
           ],
@@ -193,19 +190,16 @@ class _ChatListBottomNavbarState extends State<ChatListBottomNavbar> {
 class _NavbarActionItem extends StatelessWidget {
   final String tooltip;
   final void Function(BuildContext context) onTap;
-  final void Function(BuildContext context)? onLongPress;
   final Widget child;
 
   const _NavbarActionItem({
     required this.tooltip,
     required this.onTap,
     required this.child,
-    this.onLongPress,
   });
 
   @override
   Widget build(BuildContext context) {
-    final onLongPress = this.onLongPress;
     return Expanded(
       child: Padding(
         padding: const .all(8),
@@ -215,9 +209,6 @@ class _NavbarActionItem extends StatelessWidget {
             type: MaterialType.transparency,
             child: InkWell(
               onTap: () => onTap(context),
-              onLongPress: onLongPress == null
-                  ? null
-                  : () => onLongPress(context),
               borderRadius: BorderRadius.circular(124),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),

@@ -40,7 +40,10 @@ replace "$cfg" \
 replace "$cfg" "downloadUpdateUrl = 'https://extera.xyz/'" \
   "downloadUpdateUrl = '$REPO_URL/releases/latest'"
 replace "$cfg" "'https://source.extera.xyz/Extera/Extera/src/branch/main/PRIVACY.md'" \
-  "'$REPO_URL/blob/dev/PRIVACY.md'"
+  "'$REPO_URL/blob/dev/VEXTERA_PRIVACY.md'"
+replace lib/config/app_settings.dart \
+  "'https://source.extera.xyz/Extera/Extera/blob/main/PRIVACY.md'" \
+  "'$REPO_URL/blob/dev/VEXTERA_PRIVACY.md'"
 replace "$cfg" "sourceCodeUrl = 'https://source.extera.xyz/Extera/Extera'" \
   "sourceCodeUrl = '$REPO_URL'"
 replace "$cfg" "'https://source.extera.xyz/Extera/Extera/issues'" "'$REPO_URL/issues'"
