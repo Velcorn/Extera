@@ -1,13 +1,9 @@
 # Vextera
 
-> **Vextera is a personal fork of Extera, made for my own use and (almost)
-> entirely vibecoded with AI assistance.** It is not affiliated with or
-> supported by the Extera project. Expect rough edges; use it at your own
-> risk. For the real thing, use [Extera](https://source.extera.xyz/Extera/Extera).
+See the [README](README.md) for an overview of Vextera.
 
-Personal fork of [Extera](https://source.extera.xyz/Extera/Extera). App id
-`de.devfin.vextera`, so it installs next to Extera on Android and Linux with
-its own data folder and keyring entry.
+The app ID is `de.devfin.vextera`, so it installs next to Extera on Android
+and Linux with its own data folder and keyring entry.
 
 ## Branches
 
@@ -15,8 +11,7 @@ its own data folder and keyring entry.
   upstream* workflow. Never commit to it.
 - `dev` (default branch): everything of the fork, i.e. upstream plus our
   changes, branding, CI and packaging. Work goes here directly or on a
-  short-lived branch that is deleted after merging. Pushing it builds the APK
-  and the Arch package.
+  short-lived branch that is deleted after merging.
 
 Bringing upstream changes into `dev` after a sync:
 
@@ -30,6 +25,20 @@ git push
 Changes stay mostly in separate files and small additions so these merges
 stay easy. To contribute something upstream, branch from `main` and
 cherry-pick it there.
+
+## CI
+
+- [`vextera.yaml`](.github/workflows/vextera.yaml) builds and releases the APK
+  and Arch package on pushes to `dev`.
+- [`sync_upstream.yaml`](.github/workflows/sync_upstream.yaml) mirrors Extera's
+  upstream branch into `main` nightly.
+- Upstream's Forgejo Actions workflows, `integrate.yaml` and `release.yaml`,
+  stay in the tree to simplify merges. They are disabled in the GitHub
+  repository settings.
+
+Vextera builds do not use `fastlane/`, `snap/`, `appimage/`, `fdroid/`,
+`PRIVACY.md`, `CHANGELOG.md`, or `docs/`. These upstream files are left
+untouched to simplify merges.
 
 ## Icons
 
@@ -70,8 +79,8 @@ Server = https://github.com/Velcorn/Vextera/releases/download/arch-repo
 Then `sudo pacman -Sy vextera` once; updates come with `sudo pacman -Syu`.
 The packages are not signed: pacman trusts what this repo's CI uploads.
 
-The branding is applied at build time by `scripts/vextera/rebrand.sh`, so the
-sources stay identical to upstream. It sets the app id, name and icons, renames
+The branding is applied at build time by `scripts/vextera/rebrand.sh`.
+It sets the app id, name and icons, renames
 the app in all translations (invites still point to upstream Extera) and points
 the source, changelog, issues and update check links to this repo. Run it before building locally.
 The [Vextera privacy notice](VEXTERA_PRIVACY.md) is linked in branded builds.
