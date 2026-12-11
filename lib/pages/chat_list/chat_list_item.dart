@@ -36,9 +36,6 @@ class ChatListItem extends StatefulWidget {
   final void Function()? onForget;
   final void Function() onTap;
   final String? filter;
-  /// Shows the avatar of this account next to the chat, used when the chats
-  /// of all accounts are listed together.
-  final bool showAccount;
 
   const ChatListItem(
     this.room, {
@@ -48,7 +45,6 @@ class ChatListItem extends StatefulWidget {
     this.onLongPress,
     this.onForget,
     this.filter,
-    this.showAccount = false,
     this.space,
     super.key,
   });
@@ -82,8 +78,7 @@ class _ChatListItemState extends State<ChatListItem> {
         oldWidget.space != widget.space ||
         oldWidget.activeChat != widget.activeChat ||
         oldWidget.noBackgroundColor != widget.noBackgroundColor ||
-        oldWidget.filter != widget.filter ||
-        oldWidget.showAccount != widget.showAccount) {
+        oldWidget.filter != widget.filter) {
       _cachedChild = null;
     }
   }
@@ -231,27 +226,6 @@ class _ChatListItemState extends State<ChatListItem> {
                   ),
                 ),
                 ChatCallIndicator(room: widget.room),
-                if (widget.showAccount)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 4.0),
-                    child: FutureBuilder<Profile>(
-                      future: widget.room.client.fetchOwnProfile(),
-                      builder: (context, snapshot) {
-                        final name =
-                            snapshot.data?.displayName ??
-                            widget.room.client.userID?.localpart;
-                        return Tooltip(
-                          message: name ?? '',
-                          child: Avatar(
-                            mxContent: snapshot.data?.avatarUrl,
-                            name: name,
-                            size: 18,
-                            client: widget.room.client,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
                 if (isMuted)
                   const Padding(
                     padding: EdgeInsets.only(left: 4.0),
