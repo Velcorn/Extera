@@ -291,7 +291,16 @@ class MatrixState extends State<Matrix> with WidgetsBindingObserver {
       final loggedInWithMultipleClients = widget.clients.length > 1;
       if (state == LoginState.loggedOut) {
         _cancelSubs(c.clientName);
+        final previousClient = mounted && loggedInWithMultipleClients
+            ? client
+            : null;
         widget.clients.remove(c);
+        if (previousClient != null && mounted) {
+          final activeClient = client;
+          if (activeClient != previousClient) {
+            _activeClientChanges.value = activeClient;
+          }
+        }
         ClientManager.removeClientNameFromStore(c.clientName, store);
         InitWithRestoreExtension.deleteSessionBackup(name);
       }

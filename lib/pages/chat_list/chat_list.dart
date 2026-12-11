@@ -648,7 +648,9 @@ class ChatListController extends State<ChatList>
       _cachedSpacesIds = null;
       _cachedSpaceDelegateCandidates = null;
       _activeSpaceId = null;
-      activeFilter = ActiveFilter.allChats;
+      activeFilter = AppSettings.separateChatTypes.value
+          ? .messages
+          : .allChats;
       activeTag = null;
     });
     _listenForRoomTags();
