@@ -1,3 +1,4 @@
+import 'package:extera_next/pages/settings/search/settings_search_anchor.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
@@ -87,7 +88,7 @@ class SettingsSecurityView extends StatelessWidget {
                             onTap: () => context.push(
                               '/rooms/settings/security/ignorelist',
                             ),
-                          ),
+                          ).withSettingsSearchAnchor('blockedUsers'),
                           const ListDivider(),
                           SettingsSwitchListTile.adaptive(
                             title: L10n.of(context).useSoftIgnores,
@@ -110,7 +111,7 @@ class SettingsSecurityView extends StatelessWidget {
                             onTap: () => context.push(
                               '/rooms/settings/security/softignorelist',
                             ),
-                          ),
+                          ).withSettingsSearchAnchor('softIgnoredUsers'),
                         ],
                       ),
                     ),
@@ -197,7 +198,7 @@ class SettingsSecurityView extends StatelessWidget {
                             onTap: () => context.push(
                               '/rooms/settings/security/activity',
                             ),
-                          ),
+                          ).withSettingsSearchAnchor('activityPrivacy'),
                           const ListDivider(),
                           ListTile(
                             trailing: const Icon(Icons.chevron_right_outlined),
@@ -232,7 +233,7 @@ class SettingsSecurityView extends StatelessWidget {
                                 L10n.of(context).appLockDescription,
                               ),
                               onTap: controller.setAppLockAction,
-                            ),
+                            ).withSettingsSearchAnchor('appLock'),
                           ],
                         ],
                       ),
@@ -364,7 +365,7 @@ class SettingsSecurityView extends StatelessWidget {
                               style: const TextStyle(color: Colors.orange),
                             ),
                             onTap: controller.dehydrateAction,
-                          ),
+                          ).withSettingsSearchAnchor('dehydrate'),
                           const ListDivider(),
                           ListTile(
                             iconColor: Colors.red,
@@ -374,7 +375,7 @@ class SettingsSecurityView extends StatelessWidget {
                               style: const TextStyle(color: Colors.red),
                             ),
                             onTap: controller.deleteAccountAction,
-                          ),
+                          ).withSettingsSearchAnchor('deleteAccount'),
                         ],
                       ),
                     ),

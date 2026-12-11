@@ -1,3 +1,4 @@
+import 'package:extera_next/pages/settings/search/settings_search_anchor.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -70,7 +71,7 @@ class SettingsCallsView extends StatelessWidget {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                      ),
+                      ).withSettingsSearchAnchor('ringtone'),
                       ListTile(
                         title: Text(L10n.of(context).ringtone),
                         subtitle: Text(L10n.of(context).ringtoneDescription),

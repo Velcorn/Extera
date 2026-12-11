@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
+import 'package:extera_next/pages/settings/search/settings_search.dart';
 import 'package:extera_next/config/app_config.dart';
 import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/config/themes.dart';
@@ -86,6 +87,7 @@ class SettingsView extends StatelessWidget {
                 child: ListView(
                   key: const Key('SettingsListViewContent'),
                   children: <Widget>[
+                    const SettingsSearch(),
                     FutureBuilder<Profile>(
                       future: controller.profileFuture,
                       builder: (context, snapshot) {

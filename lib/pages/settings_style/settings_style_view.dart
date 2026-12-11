@@ -1,3 +1,4 @@
+import 'package:extera_next/pages/settings/search/settings_search_anchor.dart';
 import 'dart:io';
 import 'dart:ui';
 
@@ -109,7 +110,7 @@ class SettingsStyleView extends StatelessWidget {
                           ),
                         ],
                       ),
-                    ),
+                    ).withSettingsSearchAnchor('theme'),
                     if (controller.currentTheme != ThemeMode.light) ...[
                       const ListDivider(),
                       SettingsSwitchListTile.adaptive(
@@ -200,7 +201,7 @@ class SettingsStyleView extends StatelessWidget {
                       title: Text(L10n.of(context).colorPalette),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: controller.setSchemeVariant,
-                    ),
+                    ).withSettingsSearchAnchor('colorPalette'),
                     if (controller.minimalLauncherIcon != null) ...[
                       const ListDivider(),
                       SwitchListTile.adaptive(
@@ -360,7 +361,7 @@ class SettingsStyleView extends StatelessWidget {
                       trailing: Text(
                         '× ${AppSettings.avatarBorderRadius.value}',
                       ),
-                    ),
+                    ).withSettingsSearchAnchor('avatarBorderRadius'),
                     Slider.adaptive(
                       min: 0.5,
                       max: 1,
@@ -608,7 +609,7 @@ class SettingsStyleView extends StatelessWidget {
                               ),
                             ],
                           ),
-                        ),
+                        ).withSettingsSearchAnchor('messageLayout'),
                         if (controller.messageStyle == .bubbles) ...[
                           const ListDivider(),
                           ListTile(
@@ -628,7 +629,7 @@ class SettingsStyleView extends StatelessWidget {
                               _ => L10n.of(context).bubbleBothSided,
                             }),
                             onTap: controller.showBubbleSideSheet,
-                          ),
+                          ).withSettingsSearchAnchor('bubbleSide'),
                         ],
                         if (controller.messageStyle == .bubbles) ...[
                           const ListDivider(),
@@ -654,7 +655,7 @@ class SettingsStyleView extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                          ),
+                          ).withSettingsSearchAnchor('readReceiptsStyle'),
                         ],
                         // SettingsSwitchListTile.adaptive(
                         //   title: L10n.of(context).enableGradient,
@@ -686,7 +687,7 @@ class SettingsStyleView extends StatelessWidget {
                                   color: theme.colorScheme.error,
                                   onPressed: controller.deleteChatWallpaper,
                                 ),
-                        ),
+                        ).withSettingsSearchAnchor('wallpaper'),
                         if (hasWallpaper) ...[
                           ListTile(title: Text(L10n.of(context).opacity)),
                           Slider.adaptive(
@@ -718,7 +719,7 @@ class SettingsStyleView extends StatelessWidget {
                       trailing: Text(
                         '× ${AppSettings.fontSizeFactor.value.toStringAsFixed(2)}',
                       ),
-                    ),
+                    ).withSettingsSearchAnchor('fontSize'),
                     Slider.adaptive(
                       min: 0.5,
                       max: 2.5,
@@ -731,7 +732,7 @@ class SettingsStyleView extends StatelessWidget {
                     ListTile(
                       title: Text(L10n.of(context).stickerScale),
                       trailing: Text('× ${AppSettings.stickerScale.value}'),
-                    ),
+                    ).withSettingsSearchAnchor('stickerScale'),
                     Slider.adaptive(
                       min: 1,
                       max: 5,
@@ -766,7 +767,7 @@ class SettingsStyleView extends StatelessWidget {
                         icon: const Icon(Icons.edit),
                         label: Text(L10n.of(context).edit),
                       ),
-                    ),
+                    ).withSettingsSearchAnchor('uiFont'),
                     const ListDivider(),
                     ListTile(
                       title: Text(L10n.of(context).uiFontFallback),
@@ -775,7 +776,7 @@ class SettingsStyleView extends StatelessWidget {
                         icon: const Icon(Icons.edit),
                         label: Text(L10n.of(context).edit),
                       ),
-                    ),
+                    ).withSettingsSearchAnchor('uiFontFallback'),
                     const ListDivider(),
                     ListTile(
                       title: Text(L10n.of(context).monospaceFont),
@@ -784,7 +785,7 @@ class SettingsStyleView extends StatelessWidget {
                         icon: const Icon(Icons.edit),
                         label: Text(L10n.of(context).edit),
                       ),
-                    ),
+                    ).withSettingsSearchAnchor('monospaceFont'),
                     const ListDivider(),
                     ListTile(
                       title: Text(L10n.of(context).monospaceFontFallback),
@@ -793,7 +794,7 @@ class SettingsStyleView extends StatelessWidget {
                         icon: const Icon(Icons.edit),
                         label: Text(L10n.of(context).edit),
                       ),
-                    ),
+                    ).withSettingsSearchAnchor('monospaceFontFallback'),
                     const ListDivider(),
                     ListTile(
                       title: Text(L10n.of(context).chatFont),
@@ -802,7 +803,7 @@ class SettingsStyleView extends StatelessWidget {
                         icon: const Icon(Icons.edit),
                         label: Text(L10n.of(context).edit),
                       ),
-                    ),
+                    ).withSettingsSearchAnchor('chatFont'),
                     const ListDivider(),
                     ListTile(
                       title: Text(L10n.of(context).chatFontFallback),
@@ -811,7 +812,7 @@ class SettingsStyleView extends StatelessWidget {
                         icon: const Icon(Icons.edit),
                         label: Text(L10n.of(context).edit),
                       ),
-                    ),
+                    ).withSettingsSearchAnchor('chatFontFallback'),
                     if (PlatformInfos.isAndroid) ...[
                       const ListDivider(),
                       SettingsSwitchListTile.adaptive(

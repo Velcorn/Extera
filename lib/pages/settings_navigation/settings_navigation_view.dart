@@ -88,6 +88,16 @@ class SettingsNavigationView extends StatelessWidget {
                         title: L10n.of(context).showSpaceRoomsInGlobalList,
                         setting: AppSettings.showSpaceRoomsInGlobalList,
                       ),
+                      const ListDivider(),
+                      SettingsSwitchListTile.adaptive(
+                        title: L10n.of(context).startInUnread,
+                        setting: AppSettings.startInUnread,
+                      ),
+                      const ListDivider(),
+                      SettingsSwitchListTile.adaptive(
+                        title: L10n.of(context).hideEmptyUnreadTab,
+                        setting: AppSettings.hideEmptyUnreadTab,
+                      ),
                       if (Matrix.of(context).isMultiAccount) ...[
                         const ListDivider(),
                         SettingsSwitchListTile.adaptive(

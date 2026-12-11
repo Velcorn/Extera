@@ -1,3 +1,4 @@
+import 'package:extera_next/pages/settings/search/settings_search_anchor.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -154,7 +155,7 @@ class SettingsNotificationsView extends StatelessWidget {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                        ),
+                        ).withSettingsSearchAnchor('notificationDevices'),
                         FutureBuilder<List<Pusher>?>(
                           future: controller.pusherFuture ??= Matrix.of(
                             context,

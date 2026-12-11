@@ -7,10 +7,13 @@ import 'package:extera_next/config/app_config.dart';
 import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/pages/chat_list/chat_call_indicator.dart';
+import 'package:extera_next/pages/chat_list/chat_draft_badge.dart';
 import 'package:extera_next/pages/chat_list/unread_bubble.dart';
 import 'package:extera_next/utils/matrix_sdk_extensions/matrix_locals.dart';
+import 'package:extera_next/utils/room_bridge.dart';
 import 'package:extera_next/utils/room_status_extension.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
+import 'package:extera_next/widgets/bridge_label.dart';
 import 'package:extera_next/widgets/future_loading_dialog.dart';
 import 'package:extera_next/widgets/hover_builder.dart';
 import '../../config/themes.dart';
@@ -116,6 +119,7 @@ class _ChatListItemState extends State<ChatListItem> {
         : widget.room.getState(EventTypes.RoomMember, lastEvent.senderId) ==
               null;
     final space = widget.space;
+    final bridgeLabel = widget.room.bridgeLabel;
 
     final borderRadius = BorderRadius.circular(AppConfig.borderRadius);
 
@@ -242,6 +246,11 @@ class _ChatListItemState extends State<ChatListItem> {
                       color: theme.colorScheme.primary,
                     ),
                   ),
+                if (bridgeLabel != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4, end: 4),
+                    child: BridgeLabel(bridgeLabel),
+                  ),
                 if (widget.room.isFavourite)
                   Padding(
                     padding: EdgeInsets.only(
@@ -273,6 +282,9 @@ class _ChatListItemState extends State<ChatListItem> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
+                if (widget.room.membership == Membership.join &&
+                    !widget.room.isSpace)
+                  ChatDraftBadge(widget.room.id),
                 if (typingText.isEmpty &&
                     ownMessage &&
                     widget.room.lastEvent?.status.isSending == true) ...[

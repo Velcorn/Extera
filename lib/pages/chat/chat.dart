@@ -14,7 +14,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 import 'package:mime/mime.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/config/themes.dart';
@@ -48,6 +47,7 @@ import 'package:extera_next/utils/other_party_can_receive.dart';
 import 'package:extera_next/utils/platform_infos.dart';
 import 'package:extera_next/utils/privacy_options.dart';
 import 'package:extera_next/utils/room_status_extension.dart';
+import 'package:extera_next/utils/save_attachments.dart';
 import 'package:extera_next/utils/show_scaffold_dialog.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:extera_next/widgets/adaptive_dialogs/show_text_input_dialog.dart';
@@ -181,18 +181,32 @@ class ChatController extends State<ChatPageWithRoom>
     );
   }
 
-  bool get canSaveSelectedEvent =>
-      selectedEvents.length == 1 &&
-      {
-        MessageTypes.Video,
-        MessageTypes.Image,
-        MessageTypes.Sticker,
-        MessageTypes.Audio,
-        MessageTypes.File,
-      }.contains(selectedEvents.single.messageType);
+  static const _attachmentTypes = {
+    MessageTypes.Video,
+    MessageTypes.Image,
+    MessageTypes.Sticker,
+    MessageTypes.Audio,
+    MessageTypes.File,
+  };
 
-  void saveSelectedEvent(BuildContext context) =>
-      selectedEvents.single.saveFile(context);
+  List<Event> get _selectedAttachments => selectedEvents
+      .where(
+        (event) => !event.redacted && _attachmentTypes.contains(event.messageType),
+      )
+      .toList();
+
+  bool get canSaveSelectedEvent => selectedEvents.length == 1
+      ? _selectedAttachments.isNotEmpty
+      : PlatformInfos.isLinux && _selectedAttachments.length > 1;
+
+  void saveSelectedEvent(BuildContext context) {
+    final attachments = _selectedAttachments;
+    if (attachments.length == 1) {
+      attachments.single.saveFile(context);
+    } else if (PlatformInfos.isLinux && attachments.length > 1) {
+      saveAttachments(context, attachments);
+    }
+  }
 
   List<Event> selectedEvents = [];
 
@@ -493,11 +507,11 @@ class ChatController extends State<ChatPageWithRoom>
     }
   }
 
-  void _loadDraft() async {
-    final prefs = await SharedPreferences.getInstance();
-    final draft = prefs.getString('draft_$roomId');
+  void _loadDraft() {
+    final draft = Matrix.of(context).chatDrafts.textFor(roomId);
     if (draft != null && draft.isNotEmpty) {
       sendController.text = draft;
+      _inputTextIsEmpty = false;
     }
   }
 
@@ -907,7 +921,6 @@ class ChatController extends State<ChatPageWithRoom>
 
     typingCoolDown?.cancel();
     typingTimeout?.cancel();
-    _storeInputTimeoutTimer?.cancel();
 
     if (currentlyTyping) room.setTyping(false);
     super.dispose();
@@ -949,9 +962,6 @@ class ChatController extends State<ChatPageWithRoom>
       inputFocus.unfocus();
     }
     FocusScope.of(context).requestFocus(inputFocus);
-    _storeInputTimeoutTimer?.cancel();
-    final prefs = await SharedPreferences.getInstance();
-    prefs.remove('draft_$roomId');
     var parseCommands = true;
 
     final commandMatch = RegExp(r'^\/(\w+)').firstMatch(sendController.text);
@@ -965,7 +975,7 @@ class ChatController extends State<ChatPageWithRoom>
         okLabel: l10n.sendAsText,
         cancelLabel: l10n.cancel,
       );
-      if (dialogResult == OkCancelResult.cancel) return;
+      if (!mounted || dialogResult != OkCancelResult.ok) return;
       parseCommands = false;
     }
 
@@ -987,6 +997,7 @@ class ChatController extends State<ChatPageWithRoom>
       threadLastEventId:
           thread?.lastEvent?.eventId ?? thread?.rootEvent.eventId,
     );
+    Matrix.of(context).chatDrafts.update(roomId, pendingText);
     sendController.value = TextEditingValue(
       text: pendingText,
       selection: const TextSelection.collapsed(offset: 0),
@@ -2253,9 +2264,6 @@ class ChatController extends State<ChatPageWithRoom>
     );
   }
 
-  Timer? _storeInputTimeoutTimer;
-  static const Duration _storeInputTimeout = Duration(milliseconds: 500);
-
   void onInputBarChanged(String text) {
     if (_inputTextIsEmpty != text.isEmpty) {
       setState(() {
@@ -2263,11 +2271,6 @@ class ChatController extends State<ChatPageWithRoom>
       });
     }
 
-    _storeInputTimeoutTimer?.cancel();
-    _storeInputTimeoutTimer = Timer(_storeInputTimeout, () async {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('draft_$roomId', text);
-    });
     if (text.endsWith(' ') && Matrix.of(context).hasComplexBundles) {
       final clients = currentRoomBundle;
       for (final client in clients) {
@@ -2282,6 +2285,7 @@ class ChatController extends State<ChatPageWithRoom>
         }
       }
     }
+    if (editEvent == null) Matrix.of(context).chatDrafts.update(roomId, text);
     if (shouldSendTypingNotifications(room.client, roomId)) {
       typingCoolDown?.cancel();
       typingCoolDown = Timer(const Duration(seconds: 2), () {
@@ -2312,7 +2316,7 @@ class ChatController extends State<ChatPageWithRoom>
       {Membership.leave, Membership.ban}.contains(room.membership);
 
   void showEventInfo([Event? event]) =>
-      (event ?? selectedEvents.single).showInfoDialog(context);
+      (event ?? selectedEvents.single).showInfoDialog(context, timeline: timeline);
 
   void onLiveKitCallButtonTap() async {
     final confirmed = await showOkCancelAlertDialog(

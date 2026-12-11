@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:extera_next/config/app_settings.dart';
+import 'package:extera_next/pages/settings/search/settings_search_anchor.dart';
 
 class SettingsSwitchListTile extends StatefulWidget {
   final AppSettings<bool> setting;
@@ -33,6 +34,6 @@ class SettingsSwitchListTileState extends State<SettingsSwitchListTile> {
         await widget.setting.setItem(newValue);
         setState(() {});
       },
-    );
+    ).withSettingsSearchAnchor(widget.setting.name);
   }
 }

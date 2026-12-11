@@ -1,3 +1,4 @@
+import 'package:extera_next/pages/settings/search/settings_search_anchor.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -133,7 +134,7 @@ class SettingsChatView extends StatelessWidget {
                             ),
                           ],
                         ),
-                      ),
+                      ).withSettingsSearchAnchor('quickAction'),
                       const ListDivider(),
                       SettingsSwitchListTile.adaptive(
                         title: L10n.of(context).formattedMessages,
@@ -257,7 +258,7 @@ class SettingsChatView extends StatelessWidget {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                      ),
+                      ).withSettingsSearchAnchor('customEmojisAndStickers'),
                       ListTile(
                         title: Text(L10n.of(context).customEmojisAndStickers),
                         subtitle: Text(

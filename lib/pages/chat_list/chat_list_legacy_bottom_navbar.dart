@@ -52,7 +52,7 @@ class _ChatListLegacyBottomNavbarState
       else
         ActiveFilter.allChats,
       if (AppSettings.separateChatTypes.value) ActiveFilter.groups,
-      ActiveFilter.unread,
+      if (_c.showUnreadTab) ActiveFilter.unread,
       if (spaceDelegateCandidates.isNotEmpty &&
           !_c.bottomNavigationActions &&
           !_c.widget.displayNavigationRail &&
@@ -71,6 +71,21 @@ class _ChatListLegacyBottomNavbarState
       ActiveFilter.people: (Room room) => false,
     };
 
+    if (filters.length == 1 && !_c.bottomNavigationActions) {
+      final filter = filters.single;
+      return SizedBox(
+        height: 64,
+        child: Center(
+          child: TextButton.icon(
+            onPressed: () => _c.setActiveFilter(filter),
+            icon: Icon(filter.toIconData(_c.activeFilter != filter)),
+            label: Text(filter.toLocalizedString(context)),
+          ),
+        ),
+      );
+    }
+
+    final selectedIndex = filters.indexOf(_c.activeFilter);
     return NavigationBar(
       height: 64,
       onDestinationSelected: (index) {
@@ -86,7 +101,7 @@ class _ChatListLegacyBottomNavbarState
           _c.setActiveFilter(filters[index]);
         });
       },
-      selectedIndex: filters.indexOf(_c.activeFilter),
+      selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
       destinations: [
         ...filters.map((filter) {
           return NavigationDestination(

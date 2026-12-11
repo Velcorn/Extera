@@ -92,6 +92,8 @@ enum AppSettings<T> {
   latexMath<bool>('xyz.extera.latexMath', false),
   messageTranslation<bool>('xyz.extera.messageTranslation', true),
   useLegacyChatListAppBar<bool>('xyz.extera.legacyAppBar', false),
+  startInUnread<bool>('xyz.extera.startInUnread', false),
+  hideEmptyUnreadTab<bool>('xyz.extera.hideEmptyUnreadTab', false),
   useLegacyNavBar<bool>('xyz.extera.legacyNavBar', false),
   bottomNavigationActions<bool>('xyz.extera.bottomNavigationActions', true),
   showSpaceRoomsInGlobalList<bool>(

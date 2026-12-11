@@ -113,15 +113,38 @@ class ChatListController extends State<ChatList>
 
   StreamSubscription? _intentUriStreamSubscription;
 
-  ActiveFilter activeFilter = AppSettings.separateChatTypes.value
+  static ActiveFilter get _defaultFilter => AppSettings.separateChatTypes.value
       ? ActiveFilter.messages
       : ActiveFilter.allChats;
+
+  ActiveFilter activeFilter = _defaultFilter;
+  bool _startupFilterPending = false;
+  bool? _wasUnreadTabVisible;
+
+  bool _hasUnreadRooms({bool includeInvites = false}) => visibleClients.any(
+    (client) => client.rooms.any(
+      (room) =>
+          (includeInvites ? room.isUnreadOrInvited : room.isUnread) &&
+          !room.isHiddenBySoftIgnore,
+    ),
+  );
+
+  bool get showUnreadTab =>
+      !AppSettings.hideEmptyUnreadTab.value ||
+      _hasUnreadRooms(includeInvites: true);
+
+  void _fallbackFromEmptyUnread() {
+    if (activeFilter != .unread || showUnreadTab) return;
+    activeFilter = _defaultFilter;
+    _cachedFilteredRooms = null;
+  }
 
   String? _activeSpaceId;
   String? get activeSpaceId => _activeSpaceId;
   String? activeTag;
 
   void setActiveSpace(String spaceId) async {
+    _startupFilterPending = false;
     await Matrix.of(context).client.getRoomById(spaceId)!.postLoad();
 
     setState(() {
@@ -136,6 +159,7 @@ class ChatListController extends State<ChatList>
   });
 
   void onChatTap(Room room) async {
+    _startupFilterPending = false;
     final matrix = Matrix.of(context);
     // room routes resolve against the active client
     if (room.client != matrix.client) {
@@ -217,29 +241,9 @@ class ChatListController extends State<ChatList>
 
   List<Room>? _cachedFilteredRooms;
 
-  bool filterSoftIgnoredRooms(Room room) {
-    final client = room.client;
+  bool get showAllAccounts => Matrix.of(context).showAllChatListAccounts;
 
-    if (client.softIgnoredRooms.contains(room.id)) return false;
-    
-    if (room.membership == .invite) {
-      final membershipEvent = room.getState(EventTypes.RoomMember, client.userID!);
-      if (client.softIgnoredUsers.contains(membershipEvent?.senderId)) return false;  
-    }
-    
-    if (room.directChatMatrixID != null && client.softIgnoredUsers.contains(room.directChatMatrixID)) return false;
-
-    return true;
-  }
-
-  bool get showAllAccounts =>
-      AppSettings.unifiedChatList.value && Matrix.of(context).isMultiAccount;
-
-  List<Client> get visibleClients {
-    final matrix = Matrix.of(context);
-    if (!showAllAccounts) return [matrix.client];
-    return matrix.widget.clients.where((c) => c.isLogged()).toList();
-  }
+  List<Client> get visibleClients => Matrix.of(context).chatListClients;
 
   static int _compareRoomsAcrossAccounts(Room a, Room b) {
     final aInvite = a.membership == Membership.invite;
@@ -255,7 +259,7 @@ class ChatListController extends State<ChatList>
     final clients = visibleClients;
     final rooms = clients
         .expand((c) => c.rooms.where(filter))
-        .where(filterSoftIgnoredRooms)
+        .where((room) => !room.isHiddenBySoftIgnore)
         .toList();
     // single account keeps the sdk's own sort order
     if (clients.length > 1) rooms.sort(_compareRoomsAcrossAccounts);
@@ -398,6 +402,7 @@ class ChatListController extends State<ChatList>
   }
 
   void startSearch() {
+    _startupFilterPending = false;
     setState(() {
       isSearchMode = true;
     });
@@ -534,6 +539,7 @@ class ChatListController extends State<ChatList>
 
   void _processIncomingUris(Uri? uri) async {
     if (uri == null) return;
+    _startupFilterPending = false;
     Logs().w("Processing incoming url: ${uri.toString()}");
     context.go('/rooms');
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -579,6 +585,17 @@ class ChatListController extends State<ChatList>
   void _onAnyClientRoomUpdate(SyncUpdate _) {
     _cachedFilteredRooms = null;
     _cachedSpaces = null;
+    if (mounted &&
+        AppSettings.hideEmptyUnreadTab.value &&
+        _wasUnreadTabVisible != showUnreadTab) {
+      setState(_fallbackFromEmptyUnread);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ChatList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.activeChat != null) _startupFilterPending = false;
   }
 
   @override
@@ -586,6 +603,16 @@ class ChatListController extends State<ChatList>
     _initReceiveSharingIntent();
 
     scrollController.addListener(_onScroll);
+    final router = GoRouter.of(context);
+    final matrix = Matrix.of(context);
+    _startupFilterPending =
+        !matrix.initialChatListOpened &&
+        widget.activeChat == null &&
+        _isRoomsLanding(router.routeInformationProvider.value.uri);
+    matrix.initialChatListOpened = true;
+    if (AppSettings.startInUnread.value && _startupFilterPending) {
+      _applyStartupUnread();
+    }
     _waitForFirstSync();
     _hackyWebRTCFixForWeb();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -645,6 +672,7 @@ class ChatListController extends State<ChatList>
   }
 
   void _onActiveClientChanged() {
+    _startupFilterPending = false;
     setState(() {
       _cachedFilteredRooms = null;
       _cachedSpaces = null;
@@ -1093,6 +1121,35 @@ class ChatListController extends State<ChatList>
 
   void setStatus() => setOwnStatus(context);
 
+  bool _isRoomsLanding(Uri uri) => uri.path == '/rooms' && !uri.hasQuery;
+
+  Future<void> _applyStartupUnread() async {
+    final router = GoRouter.of(context);
+    final clients = visibleClients;
+    final activeClient = Matrix.of(context).client;
+    await Future.wait([
+      for (final client in clients) ?client.roomsLoading,
+    ]);
+    if (!mounted || !_startupFilterPending) return;
+    if (!_hasUnreadRooms() && activeClient.prevBatch == null) {
+      await activeClient.onSyncStatus.stream.firstWhere(
+        (status) => status.status == SyncStatus.finished,
+      );
+    }
+    if (!mounted || !_startupFilterPending) return;
+    _startupFilterPending = false;
+    if (!AppSettings.startInUnread.value ||
+        !_isRoomsLanding(router.routeInformationProvider.value.uri) ||
+        activeTag != null ||
+        !_hasUnreadRooms()) {
+      return;
+    }
+    setState(() {
+      activeFilter = .unread;
+      _cachedFilteredRooms = null;
+    });
+  }
+
   bool waitForFirstSync = false;
 
   Future<void> _waitForFirstSync() async {
@@ -1189,6 +1246,7 @@ class ChatListController extends State<ChatList>
   }
 
   void setActiveFilter(ActiveFilter filter, [String? tag]) {
+    _startupFilterPending = false;
     if (filter == .tag && tag == null) {
       throw 'Must set a tag when setting filter to tags!';
     }
@@ -1215,6 +1273,7 @@ class ChatListController extends State<ChatList>
   }
 
   void setActiveBundle(String bundle) {
+    _startupFilterPending = false;
     context.go('/rooms');
     setState(() {
       _cachedFilteredRooms = null;
@@ -1296,7 +1355,11 @@ class ChatListController extends State<ChatList>
   }
 
   @override
-  Widget build(BuildContext context) => ChatListView(this);
+  Widget build(BuildContext context) {
+    _fallbackFromEmptyUnread();
+    _wasUnreadTabVisible = showUnreadTab;
+    return ChatListView(this);
+  }
 
   void _hackyWebRTCFixForWeb() {
     ChatList.contextForVoip = context;

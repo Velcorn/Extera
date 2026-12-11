@@ -3,7 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:matrix/matrix.dart';
 
 import 'package:extera_next/generated/l10n/l10n.dart';
-import 'package:extera_next/utils/matrix_sdk_extensions/filtered_timeline_extension.dart';
+import 'package:extera_next/utils/bridged_sender.dart';
+import 'package:extera_next/utils/matrix_sdk_extensions/room_verified_extension.dart';
+import 'package:extera_next/utils/message_read_evidence.dart';
+import 'package:extera_next/utils/room_bridge.dart';
 import '../config/app_config.dart';
 
 extension RoomStatusExtension on Room {
@@ -76,19 +79,32 @@ extension RoomStatusExtension on Room {
     return true;
   }
 
-  String? getLatestReadMessage(Timeline timeline, {String? userID}) {
-    if (timeline.events.isEmpty) return null;
-    for (final event in timeline.events.filterByVisibleInGui()) {
-      if (event.receipts
-          .where(
-            (receipt) => userID == null
-                ? receipt.user.id != client.userID!
-                : receipt.user.id == userID,
-          )
-          .isNotEmpty) {
-        return event.eventId;
-      }
-    }
-    return null;
+  Set<String> readMessages(Timeline timeline) {
+    final sender = client.userID;
+    if (sender == null) return const {};
+    final peer = directChatMatrixID;
+    final bots = bridgeBots;
+    final receipts = {
+      for (final scope in [receiptState.global, receiptState.mainThread])
+        if (scope != null)
+          for (final receipt in scope.otherUsers.entries)
+            if (receipt.key != sender &&
+                !bots.contains(receipt.key) &&
+                !isKnownBridgeBot(receipt.key) &&
+                (peer == null || receipt.key == peer))
+              receipt.value.eventId,
+    };
+    return readMessageIds(
+      timeline.events,
+      senderId: sender,
+      receiptEventIds: receipts,
+      verifiedPeerId:
+          peer != null &&
+              !bots.contains(peer) &&
+              !isKnownBridgeBot(peer) &&
+              allUsersVerified
+          ? peer
+          : null,
+    );
   }
 }

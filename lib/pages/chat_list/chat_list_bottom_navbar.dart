@@ -55,7 +55,7 @@ class _ChatListBottomNavbarState extends State<ChatListBottomNavbar> {
       else
         ActiveFilter.allChats,
       if (AppSettings.separateChatTypes.value) ActiveFilter.groups,
-      ActiveFilter.unread,
+      if (_c.showUnreadTab) ActiveFilter.unread,
       if (spaceDelegateCandidates.isNotEmpty &&
           !_c.bottomNavigationActions &&
           !_c.widget.displayNavigationRail &&

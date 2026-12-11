@@ -14,6 +14,7 @@ import 'package:extera_next/pages/chat_acl_settings/chat_acl_settings.dart';
 import 'package:extera_next/pages/chat_details/chat_details.dart';
 import 'package:extera_next/pages/chat_encryption_settings/chat_encryption_settings.dart';
 import 'package:extera_next/pages/chat_list/chat_list.dart';
+import 'package:extera_next/pages/chat_list/quick_switcher/chat_quick_switcher_shortcut.dart';
 import 'package:extera_next/pages/chat_members/chat_members.dart';
 import 'package:extera_next/pages/chat_permissions_settings/chat_permissions_settings.dart';
 import 'package:extera_next/pages/chat_privacy/chat_privacy.dart';
@@ -37,6 +38,7 @@ import 'package:extera_next/pages/settings_calls/settings_calls.dart';
 import 'package:extera_next/pages/settings_chat/settings_chat.dart';
 import 'package:extera_next/pages/settings_emotes/settings_emotes.dart';
 import 'package:extera_next/pages/settings_homeserver/settings_homeserver.dart';
+import 'package:extera_next/pages/settings/search/settings_search_anchor.dart';
 import 'package:extera_next/pages/settings_ignore_list/settings_ignore_list.dart';
 import 'package:extera_next/pages/settings_multiple_emotes/settings_multiple_emotes.dart';
 import 'package:extera_next/pages/settings_navigation/settings_navigation.dart';
@@ -47,6 +49,7 @@ import 'package:extera_next/pages/settings_security/settings_security.dart';
 import 'package:extera_next/pages/settings_soft_ignore_list/settings_soft_ignore_list.dart';
 import 'package:extera_next/pages/settings_style/settings_style.dart';
 import 'package:extera_next/pages/sign_in/sign_in_page.dart';
+import 'package:extera_next/utils/platform_infos.dart';
 import 'package:extera_next/widgets/config_viewer.dart';
 import 'package:extera_next/widgets/layouts/empty_page.dart';
 import 'package:extera_next/widgets/layouts/two_column_layout.dart';
@@ -180,10 +183,9 @@ abstract class AppRoutes {
       // Never use a transition on the shell route. Changing the PageBuilder
       // here based on a MediaQuery causes the child to briefly be rendered
       // twice with the same GlobalKey, blowing up the rendering.
-      pageBuilder: (context, state, child) => noTransitionPageBuilder(
-        context,
-        state,
-        FluffyThemes.isColumnMode(context) &&
+      pageBuilder: (context, state, child) {
+        final shell =
+            FluffyThemes.isColumnMode(context) &&
                 state.fullPath?.startsWith('/rooms/settings') == false
             ? TwoColumnLayout(
                 mainView: ChatList(
@@ -193,8 +195,15 @@ abstract class AppRoutes {
                 ),
                 sideView: child,
               )
-            : child,
-      ),
+            : child;
+        return noTransitionPageBuilder(
+          context,
+          state,
+          PlatformInfos.isDesktop
+              ? ChatQuickSwitcherShortcut(child: shell)
+              : shell,
+        );
+      },
       routes: [
         GoRoute(
           path: '/user',
@@ -709,11 +718,23 @@ abstract class AppRoutes {
     BuildContext context,
     GoRouterState state,
     Widget child,
-  ) => FluffyThemes.isColumnMode(context)
-      ? noTransitionPageBuilder(context, state, child)
-      : MaterialPage(
-          key: state.pageKey,
-          restorationId: state.pageKey.value,
-          child: child,
-        );
+  ) {
+    final anchor = state.uri.queryParameters['setting'];
+    if (anchor != null &&
+        state.uri.path.startsWith('/rooms/settings/') &&
+        state.matchedLocation == state.uri.path) {
+      child = SettingsSearchTarget(
+        key: ValueKey(state.uri),
+        anchor: anchor,
+        child: child,
+      );
+    }
+    return FluffyThemes.isColumnMode(context)
+        ? noTransitionPageBuilder(context, state, child)
+        : MaterialPage(
+            key: state.pageKey,
+            restorationId: state.pageKey.value,
+            child: child,
+          );
+  }
 }

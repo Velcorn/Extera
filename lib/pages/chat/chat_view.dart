@@ -109,7 +109,9 @@ class _ChatViewState extends State<ChatView> {
           Builder(
             builder: (context) => IconButton(
               icon: const Icon(Icons.download),
-              tooltip: L10n.of(context).downloadFile,
+              tooltip: controller.selectedEvents.length > 1
+                  ? L10n.of(context).saveAttachments
+                  : L10n.of(context).downloadFile,
               onPressed: () => controller.saveSelectedEvent(context),
             ),
           ),

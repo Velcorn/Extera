@@ -28,6 +28,17 @@ class ChatListViewBody extends StatelessWidget {
 
   const ChatListViewBody(this.controller, {super.key});
 
+  void _cycleChat(List<Room> rooms, Client client, {required int step}) {
+    if (rooms.isEmpty) return;
+    final current = rooms.indexWhere(
+      (room) => room.id == controller.activeChat && room.client == client,
+    );
+    final index = current == -1
+        ? (step > 0 ? 0 : rooms.length - 1)
+        : (current + step) % rooms.length;
+    controller.onChatTap(rooms[index]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -75,22 +86,8 @@ class ChatListViewBody extends StatelessWidget {
         final rooms = controller.filteredRooms;
 
         return ChatListShortcuts(
-          onPreviousChat: () {
-            if (controller.activeChat == null) return;
-            var i = rooms.indexWhere(
-              (room) => room.id == controller.activeChat,
-            );
-            if (i - 1 < 0) i = rooms.length - 1;
-            controller.onChatTap(rooms[i - 1]);
-          },
-          onNextChat: () {
-            if (controller.activeChat == null) return;
-            var i = rooms.indexWhere(
-              (room) => room.id == controller.activeChat,
-            );
-            if (i >= rooms.length) i = 0;
-            controller.onChatTap(rooms[i + 1]);
-          },
+          onPreviousChat: () => _cycleChat(rooms, client, step: -1),
+          onNextChat: () => _cycleChat(rooms, client, step: 1),
           child: SafeArea(
             child: CustomScrollView(
               controller: controller.scrollController,

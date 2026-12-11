@@ -79,6 +79,10 @@ Server = https://github.com/Velcorn/Vextera/releases/download/arch-repo
 Then `sudo pacman -Sy vextera` once; updates come with `sudo pacman -Syu`.
 The packages are not signed: pacman trusts what this repo's CI uploads.
 
+The Arch package pulls in `mpv` for inline video playback. Linux tarballs and
+AppImages use the host's libmpv at runtime. For local builds, install `mpv` and
+`libepoxy` on Arch or `libmpv-dev` and `libepoxy-dev` on Debian or Ubuntu.
+
 The branding is applied at build time by `scripts/vextera/rebrand.sh`.
 It sets the app id, name and icons, renames
 the app in all translations (invites still point to upstream Extera) and points

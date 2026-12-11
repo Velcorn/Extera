@@ -99,3 +99,18 @@ extension SoftIgnoreExtension on Client {
     await _updateSoftIgnoreConfig({key: entities});
   }
 }
+
+extension SoftIgnoredRoom on Room {
+  bool get isHiddenBySoftIgnore {
+    if (client.softIgnoredRooms.contains(id)) return true;
+
+    final hiddenUsers = client.softIgnoredUsers;
+    final userId = client.userID;
+    if (membership == Membership.invite && userId != null) {
+      final inviter = getState(EventTypes.RoomMember, userId)?.senderId;
+      if (hiddenUsers.contains(inviter)) return true;
+    }
+
+    return hiddenUsers.contains(directChatMatrixID);
+  }
+}

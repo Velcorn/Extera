@@ -10,6 +10,11 @@ final _bridgedLocalpart = RegExp(
   r'(_|bot$)',
 );
 
+bool isKnownBridgeBot(String userId) {
+  final localpart = userId.localpart ?? '';
+  return _bridgedLocalpart.firstMatch(localpart)?.group(2) == 'bot';
+}
+
 extension BridgedSenderExtension on Event {
   bool get isFromBridgedSender =>
       _bridgedLocalpart.hasMatch(senderId.localpart ?? '');

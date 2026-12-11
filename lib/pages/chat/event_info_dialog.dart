@@ -6,6 +6,8 @@ import 'package:matrix/matrix.dart';
 import 'package:extera_next/config/app_config.dart';
 import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/generated/l10n/l10n.dart';
+import 'package:extera_next/pages/chat/bridge_delivery_details.dart';
+import 'package:extera_next/utils/bridge_delivery_status.dart';
 import 'package:extera_next/utils/adaptive_bottom_sheet.dart';
 import 'package:extera_next/utils/date_time_extension.dart';
 import 'package:extera_next/widgets/avatar.dart';
@@ -13,17 +15,31 @@ import 'package:extera_next/widgets/list_divider.dart';
 import 'package:extera_next/utils/font_fallback.dart';
 
 extension EventInfoDialogExtension on Event {
-  void showInfoDialog(BuildContext context) => showAdaptiveBottomSheet(
-    context: context,
-    builder: (context) => EventInfoDialog(l10n: L10n.of(context), event: this),
-  );
+  void showInfoDialog(BuildContext context, {Timeline? timeline}) =>
+      showAdaptiveBottomSheet(
+        context: context,
+        builder: (context) => EventInfoDialog(
+          l10n: L10n.of(context),
+          event: this,
+          delivery: timeline == null
+              ? null
+              : latestBridgeDeliveryStatus(this, timeline.events),
+        ),
+      );
 }
 
 class EventInfoDialog extends StatelessWidget {
   final Event event;
   final L10n l10n;
 
-  const EventInfoDialog({required this.event, required this.l10n, super.key});
+  final Event? delivery;
+
+  const EventInfoDialog({
+    required this.event,
+    required this.l10n,
+    this.delivery,
+    super.key,
+  });
 
   String prettyJson(MatrixEvent event) {
     const decoder = JsonDecoder();
@@ -71,9 +87,17 @@ class EventInfoDialog extends StatelessWidget {
               const ListDivider(),
               ListTile(
                 title: Text('${L10n.of(context).status}:'),
-                subtitle: Text(event.status.name),
+                subtitle: Text(
+                  event.status == EventStatus.error
+                      ? l10n.messageSendFailed
+                      : event.status.name,
+                ),
               ),
               const ListDivider(),
+              if (delivery case final bridgeStatus?) ...[
+                BridgeDeliveryDetails(bridgeStatus),
+                const ListDivider(),
+              ],
               ListTile(title: Text('${L10n.of(context).sourceCode}:')),
               Padding(
                 padding: const EdgeInsets.all(12.0),

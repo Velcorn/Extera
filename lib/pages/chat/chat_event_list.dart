@@ -33,12 +33,7 @@ class ChatEventList extends StatelessWidget {
 
     final colors = [theme.secondaryBubbleColor, theme.bubbleColor];
 
-    final latestReadEvent = controller.room.getLatestReadMessage(
-      timeline,
-      userID: controller
-          .room
-          .directChatMatrixID, // If in a DM, show double check mark only when read by second party. Bridged DMs may have bridge bots sending read marks after message delivery to remote platform
-    );
+    final readMessages = controller.room.readMessages(timeline);
 
     final horizontalPadding = FluffyThemes.isColumnMode(context) ? 8.0 : 0.0;
 
@@ -47,10 +42,6 @@ class ChatEventList extends StatelessWidget {
     final threads = controller.room.threads;
 
     final hasWallpaper = AppSettings.wallpaperPath.value.isNotEmpty;
-
-    final latestReadEventIndex = latestReadEvent != null
-        ? events.indexWhere((event) => event.eventId == latestReadEvent)
-        : -1;
 
     final newEventCount = controller.newEventCount.clamp(0, events.length);
     final centerEventCount = events.length - newEventCount;
@@ -93,9 +84,7 @@ class ChatEventList extends StatelessWidget {
               _ => false,
             },
             onSwipe: controller.replyAction,
-            hasBeenRead:
-                latestReadEventIndex != -1 &&
-                latestReadEventIndex <= eventIndex,
+            hasBeenRead: readMessages.contains(event.eventId),
             onInfoTab: controller.showEventInfo,
             onMention: () => controller.sendController.text +=
                 '${event.senderFromMemoryOrFallback.mention} ',

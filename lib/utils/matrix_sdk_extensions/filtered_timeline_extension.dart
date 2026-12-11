@@ -1,6 +1,7 @@
 import 'package:matrix/matrix.dart';
 
 import 'package:extera_next/config/app_settings.dart';
+import 'package:extera_next/utils/bridge_delivery_status.dart';
 import 'package:extera_next/utils/poll_events.dart';
 import '../../config/app_config.dart';
 
@@ -66,7 +67,11 @@ extension IsStateExtension on Event {
       !type.startsWith('m.key.verification.') &&
       // event types to hide: redaction and reaction events
       // if a reaction has been redacted we also want it to be hidden in the timeline
-      !{EventTypes.Reaction, EventTypes.Redaction}.contains(type) &&
+      !{
+        EventTypes.Reaction,
+        EventTypes.Redaction,
+        bridgeDeliveryEventType,
+      }.contains(type) &&
       // if we enabled to hide all redacted events, don't show those
       (!AppSettings.hideRedactedEvents.value || !redacted) &&
       // if we enabled to hide all unknown events, don't show those

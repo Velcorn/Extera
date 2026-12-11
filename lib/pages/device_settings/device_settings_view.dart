@@ -1,3 +1,4 @@
+import 'package:extera_next/pages/settings/search/settings_search_anchor.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:extera_next/config/app_config.dart';
@@ -159,7 +160,7 @@ class DevicesSettingsView extends StatelessWidget {
               ),
             );
           },
-        ),
+        ).withSettingsSearchAnchor('devices'),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
+import 'package:extera_next/pages/settings/search/settings_search_anchor.dart';
 import 'package:extera_next/config/app_config.dart';
 import 'package:extera_next/config/app_settings.dart';
 import 'package:extera_next/config/themes.dart';
@@ -32,10 +33,13 @@ class SettingsHomeserverView extends StatelessWidget {
       appBar: AppBar(
         automaticallyImplyLeading: !FluffyThemes.isColumnMode(context),
         centerTitle: FluffyThemes.isColumnMode(context),
-        title: Text(
-          L10n.of(
-            context,
-          ).aboutHomeserver(client.userID?.domain ?? 'Homeserver'),
+        title: SettingsSearchAnchor(
+          id: 'homeserver',
+          child: Text(
+            L10n.of(
+              context,
+            ).aboutHomeserver(client.userID?.domain ?? 'Homeserver'),
+          ),
         ),
       ),
       body: MaxWidthBody(

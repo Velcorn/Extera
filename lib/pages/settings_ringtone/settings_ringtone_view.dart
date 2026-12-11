@@ -1,3 +1,4 @@
+import 'package:extera_next/pages/settings/search/settings_search_anchor.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:extera_next/config/app_config.dart';
@@ -27,7 +28,7 @@ class SettingsRingtoneView extends StatelessWidget {
                   fontWeight: .bold,
                 ),
               ),
-            ),
+            ).withSettingsSearchAnchor('chooseRingtone'),
             Padding(
               padding: const .symmetric(horizontal: 8),
               child: Material(
@@ -58,7 +59,7 @@ class SettingsRingtoneView extends StatelessWidget {
                         onTap: () {
                           controller.setRingtone('system');
                         },
-                      ),
+                      ).withSettingsSearchAnchor('systemRingtone'),
                     ListView(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),

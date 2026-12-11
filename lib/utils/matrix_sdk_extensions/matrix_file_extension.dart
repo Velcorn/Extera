@@ -1,10 +1,14 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
+import 'package:file_selector/file_selector.dart' show getSaveLocation;
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:universal_html/html.dart' as html;
 
 import 'package:extera_next/generated/l10n/l10n.dart';
+import 'package:extera_next/utils/attachment_filename.dart';
 import 'package:extera_next/utils/platform_infos.dart';
 import 'package:extera_next/utils/size_string.dart';
 
@@ -15,29 +19,38 @@ extension MatrixFileExtension on MatrixFile {
       return;
     }
 
-    final downloadPath = await FilePicker.saveFile(
-      dialogTitle: L10n.of(context).saveFile,
-      fileName: name,
-      type: filePickerFileType,
-      bytes: bytes,
-    );
-    if (downloadPath == null) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          L10n.of(context).fileHasBeenSavedAt(downloadPath.toString()),
+    final l10n = L10n.of(context);
+    try {
+      final path = PlatformInfos.isLinux
+          ? await _saveOnLinux(l10n.saveFile)
+          : (await FilePicker.saveFile(
+              dialogTitle: l10n.saveFile,
+              fileName: name,
+              bytes: bytes,
+            ))?.toString();
+      if (path == null || !context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.fileHasBeenSavedAt(path)),
+          showCloseIcon: true,
         ),
-        showCloseIcon: true,
-      ),
-    );
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.downloadFailed), showCloseIcon: true),
+      );
+    }
   }
 
-  FileType get filePickerFileType {
-    if (this is MatrixImageFile) return FileType.image;
-    if (this is MatrixAudioFile) return FileType.audio;
-    if (this is MatrixVideoFile) return FileType.video;
-    return FileType.any;
+  Future<String?> _saveOnLinux(String confirmLabel) async {
+    final location = await getSaveLocation(
+      suggestedName: safeAttachmentName(name),
+      confirmButtonText: confirmLabel,
+    );
+    if (location == null) return null;
+    await File(location.path).writeAsBytes(bytes);
+    return location.path;
   }
 
   void _webDownload() {

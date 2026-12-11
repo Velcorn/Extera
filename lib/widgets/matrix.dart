@@ -18,6 +18,7 @@ import 'package:url_launcher/url_launcher_string.dart';
 
 import 'package:extera_next/generated/l10n/l10n.dart';
 import 'package:extera_next/pages/dialer/livekit_incoming_call.dart';
+import 'package:extera_next/utils/chat_drafts.dart';
 import 'package:extera_next/utils/client_manager.dart';
 import 'package:extera_next/utils/init_with_restore.dart';
 import 'package:extera_next/utils/matrix_sdk_extensions/matrix_file_extension.dart';
@@ -63,12 +64,14 @@ class Matrix extends StatefulWidget {
 }
 
 class MatrixState extends State<Matrix> with WidgetsBindingObserver {
+  bool initialChatListOpened = false;
   int _activeClient = -1;
   final _activeClientChanges = ValueNotifier<Client?>(null);
   Listenable get activeClientChanges => _activeClientChanges;
   String? activeBundle;
 
   SharedPreferences get store => widget.store;
+  late final chatDrafts = ChatDrafts(store);
 
   XFile? loginAvatar;
   String? loginUsername;
@@ -86,6 +89,13 @@ class MatrixState extends State<Matrix> with WidgetsBindingObserver {
   VoipPlugin? voipPlugin;
 
   bool get isMultiAccount => widget.clients.length > 1;
+
+  bool get showAllChatListAccounts =>
+      AppSettings.unifiedChatList.value && isMultiAccount;
+
+  List<Client> get chatListClients => showAllChatListAccounts
+      ? widget.clients.where((client) => client.isLogged()).toList()
+      : [client];
 
   int getClientIndexByMatrixId(String matrixId) =>
       widget.clients.indexWhere((client) => client.userID == matrixId);
@@ -491,6 +501,7 @@ class MatrixState extends State<Matrix> with WidgetsBindingObserver {
     _cachedPasswordClearTimer?.cancel();
     _activeClientChanges.dispose();
 
+    chatDrafts.dispose();
     super.dispose();
   }
 
