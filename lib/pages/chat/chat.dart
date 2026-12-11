@@ -882,6 +882,16 @@ class ChatController extends State<ChatPageWithRoom>
   }
 
   void performQuickAction(Event event) {
+    // Double tap on own text messages always edits, whatever the setting.
+    if (!isArchived &&
+        event.type == EventTypes.Message &&
+        event.messageType == MessageTypes.Text &&
+        event.status.isSent &&
+        !event.redacted &&
+        currentRoomBundle.any((c) => c?.userID == event.senderId)) {
+      _startEditingEvent(event);
+      return;
+    }
     switch (AppSettings.doubleTapAction.value) {
       case 'reply':
         replyAction(event);
