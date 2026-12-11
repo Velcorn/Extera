@@ -78,6 +78,7 @@ class _ChatListHeaderDelegate extends SliverPersistentHeaderDelegate {
   ) {
     final theme = Theme.of(context);
     final client = Matrix.of(context).client;
+    final titleMode = AppSettings.appTitleText.value;
 
     // 0.0 = fully collapsed, 1.0 = fully expanded
     final progress = controller.isSearchMode
@@ -99,14 +100,15 @@ class _ChatListHeaderDelegate extends SliverPersistentHeaderDelegate {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   children: [
-                    if (AppSettings.appTitleText.value == 'app')
+                    if (titleMode == 'app' ||
+                        (titleMode == 'user' && controller.showAllAccounts))
                       Text(
                         AppConfig.applicationName,
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
-                      ),
-                    if (AppSettings.appTitleText.value == 'user')
+                      )
+                    else if (titleMode == 'user')
                       FutureBuilder<Profile>(
                         future: client.fetchOwnProfile(),
                         builder: (context, snapshot) {
