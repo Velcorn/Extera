@@ -551,10 +551,12 @@ class BackgroundPush {
       //<GOOGLE_SERVICES>final fcmToken = await firebase.getToken();
       //<GOOGLE_SERVICES>oldTokens.add(fcmToken);
     } catch (_) {}
-    final client = clientFromInstance(i, clients);
+    var client = clientFromInstance(i, clients);
     if (client == null) {
-      Logs().w('[Push] New endpoint for unknown instance $i, ignoring');
-      return;
+      Logs().w('[Push] New endpoint for unknown instance $i');
+      if (clients.isEmpty) return;
+      // Workaround for stale UnifiedPush instance names.
+      client = clients.first;
     }
     await setupPusher(
       gatewayUrl: endpoint,

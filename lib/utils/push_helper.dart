@@ -170,9 +170,12 @@ class PushHelper {
   static Client? _clientFromInstance(String? instance, List<Client> clients) {
     if (clients.isEmpty) return null;
     if (instance == null) return clients.first;
-    return clients.firstWhereOrNull(
+    final client = clients.firstWhereOrNull(
       (client) => client.clientName == instance,
     );
+    if (client != null) return client;
+    Logs().w('[Push] Unknown instance $instance, using the first client');
+    return clients.first;
   }
 
   Future<void> _crashHandler(Object e, StackTrace s) async {
